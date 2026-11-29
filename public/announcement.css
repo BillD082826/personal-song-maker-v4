@@ -10,3 +10,10 @@
 .lyribop-announcement[data-theme=valentines]{background:#fff0f4;color:#8b294a;border-color:#f0cdd8}
 .announcement-preview-label{font-size:13px;color:#64748b;margin:14px 0 7px}.announcement-preview{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}.announcement-preview .lyribop-announcement{padding:16px;grid-template-columns:70px minmax(0,1fr) 70px;gap:12px}.announcement-preview .announcement-message{font-size:17px}
 @media(max-width:540px){.lyribop-announcement{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;padding:16px 12px}.lyribop-announcement .announcement-left,.lyribop-announcement .announcement-right{font-size:36px}.lyribop-announcement .announcement-message{font-size:16px;line-height:1.45}.announcement-preview .lyribop-announcement{grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;padding:12px}.announcement-preview .announcement-message{font-size:15px}}
+
+.lyribop-announcement[data-theme=easter]{background:#f6f1fc;color:#59406e;border-color:#e5d9f0}
+.lyribop-announcement[data-theme=mothers-day]{background:#fff1f4;color:#80364f;border-color:#f0d4df}
+.lyribop-announcement[data-theme=fathers-day]{background:#edf4fa;color:#274966;border-color:#d3e1ee}
+.lyribop-announcement[data-theme=july-fourth]{background:#f3f6fc;color:#283e6a;border-color:#d7dfef}
+.lyribop-announcement[data-theme=halloween]{background:#fff1e1;color:#713c20;border-color:#efd2b4}
+.lyribop-announcement[data-theme=hanukkah]{background:#edf4ff;color:#284e87;border-color:#cedef5}
