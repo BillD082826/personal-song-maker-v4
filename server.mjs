@@ -1,3 +1,4 @@
+import {announcementThemes,announcementTheme} from './lib/announcement-settings.mjs';
 import {SONG_LANGUAGE_SCHEMA,songLanguage,savedSongLanguage,lyricsLanguageInstruction,musicLanguageInstruction} from './lib/song-language.mjs';
 import {adminOriginPolicy} from './lib/admin-origin.mjs';
 import {INCOME_TAX_SCHEMA,installIncomeTaxRoutes} from './lib/income-tax-reserves.mjs';
@@ -368,6 +369,7 @@ async function initializeDatabase() {
       ('turnaround_message', 'Your custom LyriBop song will typically be ready within 2–3 days.'),
       ('announcement_enabled', 'false'),
       ('announcement_message', ''),
+      ('announcement_theme', 'plain'),
       ('reviews_enabled', 'true'),
       ('order_confirmation_subject', 'Your LyriBop order is confirmed'),
       ('order_confirmation_message', 'Thank you for your order! We are preparing your personalized song. Your order number is {order_number}. {turnaround_message}'),
@@ -1560,6 +1562,7 @@ app.get("/api/store-settings", async (_req, res) => {
     turnaroundMessage: "Your custom LyriBop song will typically be ready within 2–3 days.",
     announcementEnabled: false,
     announcementMessage: "",
+    announcementTheme: "plain",
     reviewsEnabled: true
   };
 
@@ -1577,6 +1580,7 @@ app.get("/api/store-settings", async (_req, res) => {
          'turnaround_message',
          'announcement_enabled',
          'announcement_message',
+         'announcement_theme',
          'reviews_enabled'
        )`
     );
@@ -1591,6 +1595,7 @@ app.get("/api/store-settings", async (_req, res) => {
       turnaroundMessage: settings.turnaround_message ?? defaults.turnaroundMessage,
       announcementEnabled: (settings.announcement_enabled ?? "false") === "true",
       announcementMessage: settings.announcement_message ?? "",
+      announcementTheme: announcementTheme(settings.announcement_theme),
       reviewsEnabled: (settings.reviews_enabled ?? "true") === "true",
       sellerReportsEnabled: (settings.seller_reports_enabled ?? "false") === "true",
       sellerReportsFrequency: settings.seller_reports_frequency ?? "weekly",
@@ -4007,6 +4012,7 @@ app.get("/api/admin/store-settings", requireAdmin, async (_req, res) => {
       turnaroundMessage: settings.turnaround_message ?? "Your custom LyriBop song will typically be ready within 2–3 days.",
       announcementEnabled: (settings.announcement_enabled ?? "false") === "true",
       announcementMessage: settings.announcement_message ?? "",
+      announcementTheme: announcementTheme(settings.announcement_theme),
       orderConfirmationSubject: settings.order_confirmation_subject ?? "",
       orderConfirmationMessage: settings.order_confirmation_message ?? "",
       songDeliverySubject: settings.song_delivery_subject ?? "",
@@ -4066,6 +4072,8 @@ app.patch("/api/admin/store-settings", requireAdmin, async (req, res) => {
     const turnaroundMessage = String(req.body?.turnaroundMessage ?? "").trim();
     const announcementEnabled = req.body?.announcementEnabled === true;
     const announcementMessage = String(req.body?.announcementMessage ?? "").trim();
+    const requestedAnnouncementTheme = req.body?.announcementTheme;
+    if (requestedAnnouncementTheme !== undefined && !announcementThemes.includes(requestedAnnouncementTheme)) return res.status(400).json({error: "Choose a valid announcement style."});
     const reviewsEnabled = req.body?.reviewsEnabled === true;
     const sellerReportsEnabled = req.body?.sellerReportsEnabled === true;
     const sellerReportsFrequency = String(req.body?.sellerReportsFrequency || "weekly").trim().toLowerCase();
@@ -4097,6 +4105,8 @@ app.patch("/api/admin/store-settings", requireAdmin, async (req, res) => {
       ["seller_reports_time", sellerReportsTime]
     ];
 
+    if (requestedAnnouncementTheme !== undefined) settings.push(["announcement_theme", requestedAnnouncementTheme]);
+
     for (const [field, key, limit] of [['orderConfirmationSubject', 'order_confirmation_subject', 200], ['orderConfirmationMessage', 'order_confirmation_message', 5000], ['songDeliverySubject', 'song_delivery_subject', 200], ['songDeliveryMessage', 'song_delivery_message', 5000]]) {
       if (Object.prototype.hasOwnProperty.call(req.body || {}, field)) {
         const value = String(req.body[field] ?? "").trim();
@@ -4122,6 +4132,7 @@ app.patch("/api/admin/store-settings", requireAdmin, async (req, res) => {
       turnaroundMessage,
       announcementEnabled,
       announcementMessage,
+      ...(requestedAnnouncementTheme !== undefined ? {announcementTheme: requestedAnnouncementTheme} : {}),
       orderConfirmationSubject: req.body?.orderConfirmationSubject,
       orderConfirmationMessage: req.body?.orderConfirmationMessage,
       songDeliverySubject: req.body?.songDeliverySubject,

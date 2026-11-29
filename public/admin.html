@@ -904,7 +904,7 @@
 #promoPanel td,#promoPanel th{padding:10px;text-align:left}
 #promoPanel button:disabled{opacity:.5;cursor:default}
 </style>
-</head>
+<link rel="stylesheet" href="/announcement.css"><script src="/announcement.js"></script></head>
 <body>
 <header>
   <div>
@@ -1272,6 +1272,13 @@
         Use this for seasonal notices, order deadlines, promotions, or other important storefront messages.
       </div>
 
+      <label for="announcementTheme" style="display:block;font-weight:700;margin:10px 0 6px;">Banner style</label>
+      <select id="announcementTheme" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;">
+        <option value="plain">Plain</option><option value="christmas">Christmas — wreath &amp; presents</option>
+        <option value="winter">Winter</option><option value="thanksgiving">Thanksgiving</option>
+        <option value="new-year">New Year</option><option value="valentines">Valentine’s Day</option>
+      </select>
+      <label for="announcementMessage" style="display:block;font-weight:700;margin:12px 0 6px;">Your announcement</label>
       <textarea
         id="announcementMessage"
         maxlength="500"
@@ -1279,6 +1286,8 @@
         placeholder="Example: Mother's Day orders are filling quickly — order early!"
         style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;box-sizing:border-box;resize:vertical;"
       ></textarea>
+      <div class="announcement-preview-label">Preview — your message goes live only after you enable it and save.</div>
+      <div class="announcement-preview"><div id="announcementPreview" role="status"></div></div>
     </div>
 
     <div style="margin-top:14px;padding:18px;border:1px solid #e2e8f0;border-radius:12px;background:#ffffff;">
@@ -6175,6 +6184,13 @@ function previewCustomerEmail(prefix) {
   preview.showModal();
 }
 
+function previewAnnouncement(){
+  LyriBopAnnouncement.render(document.getElementById('announcementPreview'),document.getElementById('announcementMessage').value || 'Your holiday message will appear here.',document.getElementById('announcementTheme').value);
+}
+document.getElementById('announcementTheme').addEventListener('change',previewAnnouncement);
+document.getElementById('announcementMessage').addEventListener('input',previewAnnouncement);
+previewAnnouncement();
+
 async function loadStoreSettings() {
   const priceInput = document.getElementById("songPrice");
   const orderingOpen = document.getElementById("orderingOpen");
@@ -6206,6 +6222,8 @@ async function loadStoreSettings() {
     turnaroundMessage.value = data.turnaroundMessage || "";
     announcementEnabled.checked = data.announcementEnabled === true;
     announcementMessage.value = data.announcementMessage || "";
+    document.getElementById("announcementTheme").value = data.announcementTheme || "plain";
+    previewAnnouncement();
     customerEmailFields.forEach(field => {
       document.getElementById(field).value = data[field] ?? "";
     });
@@ -6335,6 +6353,7 @@ async function saveStoreSettings() {
         turnaroundMessage: turnaroundMessage.value,
         announcementEnabled: announcementEnabled.checked,
         announcementMessage: announcementMessage.value,
+        announcementTheme: document.getElementById("announcementTheme").value,
         ...Object.fromEntries(customerEmailFields.map(field => [field, document.getElementById(field).value.trim()])),
         reviewsEnabled: reviewsEnabled.checked,
         sellerReportsEnabled: sellerReportsEnabled?.checked === true,
@@ -6357,6 +6376,8 @@ async function saveStoreSettings() {
     turnaroundMessage.value = data.turnaroundMessage;
     announcementEnabled.checked = data.announcementEnabled;
     announcementMessage.value = data.announcementMessage;
+    document.getElementById("announcementTheme").value = data.announcementTheme || document.getElementById("announcementTheme").value;
+    previewAnnouncement();
     customerEmailFields.forEach(field => {
       document.getElementById(field).value = data[field] ?? "";
     });
