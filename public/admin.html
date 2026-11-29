@@ -904,7 +904,7 @@
 #promoPanel td,#promoPanel th{padding:10px;text-align:left}
 #promoPanel button:disabled{opacity:.5;cursor:default}
 </style>
-<link rel="stylesheet" href="/announcement.css"><script src="/announcement.js"></script></head>
+<link rel="stylesheet" href="/announcement.css"><script src="/announcement.js"></script><script src="/marketing-song-starter.js" defer></script></head>
 <body>
 <header>
   <div>
@@ -1976,6 +1976,8 @@
         <div style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:16px;">
           <h3 style="margin-top:0;">Compose Marketing Email</h3>
 
+          <p><button type="button" id="marketingStarterTemplate">Use starter questionnaire</button> <button type="button" id="marketingPreviewButton">Preview email</button></p>
+          <label style="display:block;margin-bottom:14px"><input type="checkbox" id="marketingStarterButton"> Include Start My Free Song Preview button</label>
           <label for="marketingSubject"><strong>Subject</strong></label>
           <input
             id="marketingSubject"
@@ -1994,6 +1996,7 @@
             style="width:100%;margin-top:8px;padding:10px;border:1px solid #ccc;border-radius:7px;resize:vertical;"
           ></textarea>
 
+          <dialog id="marketingPreviewDialog" style="width:min(600px,90vw);border:1px solid #ddd;border-radius:14px;padding:24px"><h3 data-subject></h3><p>Hi there,</p><div data-message style="white-space:pre-wrap;overflow-wrap:anywhere"></div><p data-starter hidden><a href="https://lyribop.com/order.html" target="_blank" rel="noopener" style="display:inline-block;background:#6735bd;color:white;padding:14px 20px;border-radius:9px;text-decoration:none">Start My Free Song Preview</a></p><p style="font-size:13px;color:#666">Actual marketing emails include the customer's greeting and unsubscribe link. This preview does not send an email.</p><button type="button" id="marketingPreviewClose">Close preview</button></dialog>
           <div id="marketingSendMessage" style="margin:12px 0;min-height:22px;"></div>
 
           <button
@@ -6044,8 +6047,8 @@ async function sendMarketingEmailFromAdmin() {
         },
         body: JSON.stringify(
           sendToAll
-            ? { subject, message }
-            : { email, subject, message }
+            ? { subject, message, includeSongStarter: document.getElementById("marketingStarterButton").checked }
+            : { email, subject, message, includeSongStarter: document.getElementById("marketingStarterButton").checked }
         )
       }
     );

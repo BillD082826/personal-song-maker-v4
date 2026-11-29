@@ -1,3 +1,5 @@
+import {publicCustomerReviews} from './lib/public-customer-reviews.mjs';
+import {songStarterEmailButton} from './lib/marketing-song-starter.mjs';
 import {announcementThemes,announcementTheme} from './lib/announcement-settings.mjs';
 import {SONG_LANGUAGE_SCHEMA,songLanguage,savedSongLanguage,lyricsLanguageInstruction,musicLanguageInstruction} from './lib/song-language.mjs';
 import {adminOriginPolicy} from './lib/admin-origin.mjs';
@@ -360,6 +362,8 @@ async function initializeDatabase() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
+
+  await pool.query('ALTER TABLE reviews ADD COLUMN IF NOT EXISTS publication_consent_at TIMESTAMPTZ');
 
   await pool.query(`
     INSERT INTO store_settings (setting_key, setting_value)
@@ -1107,6 +1111,7 @@ async function sendMarketingEmail(recipient) {
         <div style="font-family:Arial,sans-serif;line-height:1.6;color:#222;max-width:620px;margin:0 auto;padding:20px;">
           <p>Hi ${safeCustomerName},</p>
           <p>${safeMessage}</p>
+          ${songStarterEmailButton(recipient.includeSongStarter)}
           <p style="margin-top:32px;font-size:13px;color:#666;">
             You are receiving this email because you are a LyriBop customer.
             <a href="${unsubscribeUrl}">Unsubscribe from LyriBop marketing emails</a>.
@@ -2928,7 +2933,8 @@ app.post("/api/admin/marketing/send", requireAdmin, async (req, res) => {
       customer_name: customer.customer_name,
       unsubscribe_token: customer.unsubscribe_token,
       subject,
-      message
+      message,
+      includeSongStarter: req.body?.includeSongStarter === true
     });
 
     await pool.query(
@@ -3322,7 +3328,8 @@ app.post("/api/admin/marketing/send-all", requireAdmin, async (req, res) => {
           customer_name: customer.customer_name,
           unsubscribe_token: unsubscribeToken,
           subject,
-          message
+          message,
+          includeSongStarter: req.body?.includeSongStarter === true
         });
 
         await pool.query(
@@ -6935,6 +6942,8 @@ app.get("/api/delivery/:token/extra-version/music", async (req, res) => {
   }
 });
 
+app.get('/api/customer-reviews',async(_req,res)=>{try{res.setHeader('Cache-Control','no-store');const before=_req.query.before??null;if(before!==null&&(typeof before!=='string'||! /^[1-9][0-9]{0,17}$/.test(before)))return res.status(400).json({error:'Invalid review cursor'});res.json(await publicCustomerReviews(pool,{before}));}catch{res.status(503).json({reviews:[]});}});
+
 app.get("/api/delivery/:token/review", async (req, res) => {
   try {
     if (!pool) {
@@ -7030,9 +7039,9 @@ app.post("/api/delivery/:token/review", orderLimiter, async (req, res) => {
 
     try {
       await pool.query(
-        `INSERT INTO reviews (order_id, rating, review_text, display_name)
-         VALUES ($1, $2, $3, $4)`,
-        [order.id, rating, reviewText, displayName || null]
+        `INSERT INTO reviews (order_id, rating, review_text, display_name, publication_consent_at)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [order.id, rating, reviewText, displayName || null, req.body?.publicDisplayConsent === true ? new Date() : null]
       );
     } catch (error) {
       if (error?.code === "23505") {

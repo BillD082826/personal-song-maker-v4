@@ -1,0 +1,7 @@
+(function(){
+ const subject=document.getElementById('marketingSubject'),message=document.getElementById('marketingMessage'),include=document.getElementById('marketingStarterButton');
+ const draft="Not sure where to begin? Think about these three little details:\n\n1. Who is the song for?\n2. What is the occasion?\n3. What memory, inside joke, or little detail makes them special?\n\nWhen you are ready, use the button below to enter your answers on our guided form. You do not need to write lyrics.\n\nHear your free 60-second preview before you buy - no credit card required. Songs are available in English or Spanish.\n\nStart here: https://lyribop.com/order.html\n\nYour story. Your song. Your LyriBop.";
+ document.getElementById('marketingStarterTemplate').addEventListener('click',()=>{if((subject.value.trim()||message.value.trim())&&!confirm('Replace the current email draft with the starter questionnaire?'))return;subject.value='Three little details. One personal song.';message.value=draft;include.checked=true;});
+ document.getElementById('marketingPreviewButton').addEventListener('click',()=>{const dialog=document.getElementById('marketingPreviewDialog');dialog.querySelector('[data-subject]').textContent=subject.value||'Your email subject';dialog.querySelector('[data-message]').textContent=message.value||'Your email message';dialog.querySelector('[data-starter]').hidden=!include.checked;dialog.showModal();});
+ document.getElementById('marketingPreviewClose').addEventListener('click',()=>document.getElementById('marketingPreviewDialog').close());
+})();

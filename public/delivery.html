@@ -446,7 +446,8 @@ h3 {
     <label class="reviewLabel" for="reviewText">Your Review</label>
     <textarea id="reviewText" maxlength="1000" required placeholder="Tell us what you loved about your LyriBop song..."></textarea>
 
-    <p id="reviewPublicationNotice">By submitting, you agree that your review, rating, and display name (or Anonymous) may appear publicly on the LyriBop website. Please do not include private information in your review. This permission does not include publishing your private song or story.</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="reviewPublicConsent" type="checkbox" style="margin-top:5px"> <span>I give permission to display this review, rating, and display name (or Anonymous) on the LyriBop website. This does not include sharing my private song or story.</span></label>
+    <p id="reviewPublicationNotice">You can leave feedback without checking the box. Only reviews with permission and Admin approval may appear publicly.</p>
     <button id="submitReviewButton" type="submit" aria-describedby="reviewPublicationNotice">⭐ Submit Review</button>
     <div id="reviewMessage" role="status"></div>
   </form>
@@ -547,7 +548,8 @@ headers: { "Content-Type": "application/json" },
 body: JSON.stringify({
 rating: Number(selectedRating.value),
 reviewText: reviewText.value,
-displayName: reviewDisplayName.value
+displayName: reviewDisplayName.value,
+publicDisplayConsent: document.getElementById("reviewPublicConsent").checked
 })
 });
 
