@@ -6942,7 +6942,7 @@ app.get("/api/delivery/:token/extra-version/music", async (req, res) => {
   }
 });
 
-app.get('/api/customer-reviews',async(_req,res)=>{try{res.setHeader('Cache-Control','no-store');const before=_req.query.before??null;if(before!==null&&(typeof before!=='string'||! /^[1-9][0-9]{0,17}$/.test(before)))return res.status(400).json({error:'Invalid review cursor'});res.json(await publicCustomerReviews(pool,{before}));}catch{res.status(503).json({reviews:[]});}});
+app.get('/api/customer-reviews',async(_req,res)=>{try{const origin=_req.get('Origin');if(['https://lyribop.com','https://www.lyribop.com','https://lyribop.onrender.com'].includes(origin)){res.setHeader('Access-Control-Allow-Origin',origin);res.vary('Origin');}res.setHeader('Cache-Control','no-store');const before=_req.query.before??null;if(before!==null&&(typeof before!=='string'||! /^[1-9][0-9]{0,17}$/.test(before)))return res.status(400).json({error:'Invalid review cursor'});res.json(await publicCustomerReviews(pool,{before}));}catch{res.status(503).json({reviews:[]});}});
 
 app.get("/api/delivery/:token/review", async (req, res) => {
   try {
