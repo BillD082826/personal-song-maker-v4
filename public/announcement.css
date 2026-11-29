@@ -1,0 +1,12 @@
+.lyribop-announcement{box-sizing:border-box;display:grid;grid-template-columns:100px minmax(0,1fr) 100px;gap:20px;align-items:center;padding:22px max(20px,calc((100% - 1100px)/2));background:#f2eaff;color:#30213d;border-bottom:1px solid #e4d9ef;font-family:inherit}
+.lyribop-announcement .announcement-message{text-align:center;white-space:pre-line;overflow-wrap:anywhere;font-weight:650;font-size:clamp(16px,2.2vw,22px);line-height:1.5;min-width:0}
+.lyribop-announcement .announcement-left,.lyribop-announcement .announcement-right{text-align:center;font-size:64px;line-height:1;user-select:none}
+.lyribop-announcement svg{display:block;width:100%;height:auto;max-height:120px}
+.lyribop-announcement[data-theme=plain]{display:block;padding:15px 20px}.lyribop-announcement[data-theme=plain] .announcement-left,.lyribop-announcement[data-theme=plain] .announcement-right{display:none}
+.lyribop-announcement[data-theme=christmas]{background:#fbf6ec;color:#244c39;border-color:#e5dac1}
+.lyribop-announcement[data-theme=winter]{background:#edf5fb;color:#234b69;border-color:#d5e5f2}
+.lyribop-announcement[data-theme=thanksgiving]{background:#fff4e7;color:#79401c;border-color:#eedbc3}
+.lyribop-announcement[data-theme=new-year]{background:#28203d;color:#fff1c6;border-color:#514364}
+.lyribop-announcement[data-theme=valentines]{background:#fff0f4;color:#8b294a;border-color:#f0cdd8}
+.announcement-preview-label{font-size:13px;color:#64748b;margin:14px 0 7px}.announcement-preview{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}.announcement-preview .lyribop-announcement{padding:16px;grid-template-columns:70px minmax(0,1fr) 70px;gap:12px}.announcement-preview .announcement-message{font-size:17px}
+@media(max-width:540px){.lyribop-announcement{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;padding:16px 12px}.lyribop-announcement .announcement-left,.lyribop-announcement .announcement-right{font-size:36px}.lyribop-announcement .announcement-message{font-size:16px;line-height:1.45}.announcement-preview .lyribop-announcement{grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;padding:12px}.announcement-preview .announcement-message{font-size:15px}}
