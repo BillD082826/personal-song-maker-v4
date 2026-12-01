@@ -40,6 +40,7 @@ function view(v) {
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.view===v)));
   render();
   if(v==='controls')action(loadSchedulerControls);
+  if(v==='performance'&&hosted)action(loadAdPerformance);
   if(v==='connections'){loadMetaConnections();loadFacebookReporting();loadPinterestConnections();loadPinterestSandbox();}
 }
 function preview() {
@@ -451,8 +452,12 @@ $('controls-refresh').hidden=!hosted;$('controls-refresh').onclick=()=>action(lo
 
 let weeklyResult=null;
 $('weekly-refresh').hidden=!hosted;
-$('weekly-start').value=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-$('weekly-refresh').onclick=()=>action(async()=>{
+function recentPerformanceStart(now=new Date()){
+ const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+ const start=new Date(day+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-6);return start.toISOString().slice(0,10);
+}
+$('weekly-start').value=recentPerformanceStart();
+async function loadWeeklyReport(){
  weeklyResult=null;$('weekly-export').dataset.controlUnavailable='true';const panel=$('weekly-result');panel.replaceChildren(text('p','Reading saved weekly results…'));
  try{const r=await request('/weekly-report?start='+encodeURIComponent($('weekly-start').value));if(r.mode!=='scheduler_weekly_report'||r.posts_changed!==0||r.provider_requests!==0||!Array.isArray(r.items))throw Error('Weekly report unavailable.');
  panel.replaceChildren(text('h3',r.start+' through '+r.end+' · Eastern'),text('p',r.scope));
@@ -473,21 +478,23 @@ $('weekly-refresh').onclick=()=>action(async()=>{
  const labels={verified:'Verified',upcoming:'Upcoming',overdue:'Past due — review',in_progress:'Confirmation pending',needs_review:'Needs review — do not resend',canceled:'Canceled'};
  for(const platform of ['facebook','instagram','pinterest']){const counts=r.platforms[platform];panel.append(text('h4',platform[0].toUpperCase()+platform.slice(1)),text('p',Object.entries(labels).map(([k,label])=>label+': '+counts[k]).join(' · ')));}
  const table=text('table',''),head=text('tr','');for(const name of ['Advertisement','Platform','Scheduled · Eastern','Result','Audience figures'])head.append(text('th',name));table.append(head);
- for(const item of r.items){const row=text('tr','');for(const value of [item.name,item.platform,item.day+' '+item.time,labels[item.outcome]||'Needs review','Not connected'])row.append(text('td',value));table.append(row);}panel.append(table);if(!r.items.length)panel.append(text('p','No plans scheduled in this week.'));weeklyResult=r;$('weekly-export').dataset.controlUnavailable='false';
+ for(const item of r.items){const row=text('tr','');for(const value of [item.name,item.platform,item.day+' '+item.time,labels[item.outcome]||'Needs review',item.platform==='instagram'?'See audience figures below':'Not available in this report'])row.append(text('td',value));table.append(row);}panel.append(table);if(!r.items.length)panel.append(text('p','No plans scheduled in this week.'));weeklyResult=r;$('weekly-export').dataset.controlUnavailable='false';
  }catch(e){panel.replaceChildren(text('p','Weekly report could not be read. No plans or posts changed.'));throw e;}
-});
-$('weekly-start').onchange=()=>{weeklyResult=null;$('weekly-export').disabled=true;$('weekly-export').dataset.controlUnavailable='true';$('weekly-result').replaceChildren(text('p','Date changed. View Weekly Report to refresh the results.'));};
+}
+async function loadAdPerformance(){await loadWeeklyReport();await loadScheduledInsights();}
+$('weekly-refresh').onclick=()=>action(loadAdPerformance);
+$('weekly-start').onchange=()=>{weeklyResult=null;$('weekly-export').disabled=true;$('weekly-export').dataset.controlUnavailable='true';$('weekly-result').replaceChildren(text('p','Date changed. Refresh Ad Report to read this period.'));};
 $('weekly-export').onclick=()=>{if(!weeklyResult)return;const csvCell=value=>'"'+String(value??'').replace(/^\s*[=+@-]/,"'$&").replace(/"/g,'""')+'"';const rows=[['Week start','Week end','Advertisement','Platform','Scheduled day Eastern','Scheduled time Eastern','Result','Verified at UTC','Audience metrics'],...weeklyResult.items.map(i=>[weeklyResult.start,weeklyResult.end,i.name,i.platform,i.day,i.time,i.outcome,i.verified_at,'Not connected'])];const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='LyriBop-week-'+weeklyResult.start+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 
 let scheduledInsightsNext=null,scheduledInsightsRows=[],scheduledInsightsWeek=null;
 function clearInsightsExport(){scheduledInsightsRows=[];scheduledInsightsWeek=null;$('scheduled-insights-export').disabled=true;$('scheduled-insights-export').dataset.controlUnavailable='true';}
 $('scheduled-insights-export').hidden=!hosted;$('scheduled-insights').hidden=!hosted;$('scheduled-insights-next').hidden=!hosted;
 async function loadScheduledInsights(offset=0){
- const panel=$('scheduled-insights-result'),start=$('weekly-start').value;scheduledInsightsNext=null;$('scheduled-insights-next').dataset.controlUnavailable='true';if(offset===0){clearInsightsExport();panel.replaceChildren(text('p','Reading verified Instagram posts…'));}
+ const panel=$('scheduled-insights-result'),start=$('weekly-start').value;scheduledInsightsNext=null;$('scheduled-insights-next').dataset.controlUnavailable='true';if(offset===0){clearInsightsExport();panel.replaceChildren(text('p','Reading audience figures for up to three verified Instagram ads…'));}
  try{const r=await request('/instagram-weekly-performance?start='+encodeURIComponent(start)+'&offset='+offset);
  if(r.mode!=='instagram_scheduled_performance'||r.account!=='lyribop'||r.start!==start||r.metric_scope!=='organic_lifetime'||r.weekly_activity_verified!==false||r.posts_changed!==0||!Array.isArray(r.items)||r.items.length>3)throw Error('Insights response needs review.');
- if(offset===0)panel.replaceChildren(text('h4',r.start+' through '+r.end+' · Instagram posts'),text('p',r.total_verified+' verified posts available. Figures are lifetime organic totals; checked '+new Date(r.collected_at).toLocaleString('en-US',{timeZone:'America/New_York'})+' Eastern.'));
- for(const post of r.items){const card=text('article','','card');card.append(text('h4',post.name));if(post.status!=='collected')card.append(text('p','Account or post details could not be verified. No audience figures shown.'));
+ if(offset===0)panel.replaceChildren(text('h4',r.start+' through '+r.end+' · Instagram posts'),text('p',r.total_verified+' verified posts available. Showing the first '+r.items.length+'; use Read Next Posts for more. Figures are lifetime organic totals; checked '+new Date(r.collected_at).toLocaleString('en-US',{timeZone:'America/New_York'})+' Eastern.'));
+ for(const post of r.items){const card=text('article','','card');card.append(text('h4',post.name));if(post.status!=='collected')card.append(text('p','Instagram could not confirm this ad’s details. Audience figures are unavailable for this ad; its verified posting record is retained.'));
  const labels={views:'Views',reach:'Accounts reached',likes:'Likes',comments:'Comments',saved:'Saves',shares:'Shares'};for(const [key,label] of Object.entries(labels)){const m=post.metrics?.[key];if(!m||m.period!=='lifetime'||!['available','not_available','collection_failed','invalid_response'].includes(m.status)||(m.status==='available'?!Number.isSafeInteger(m.value)||m.value<0:m.value!==null))throw Error('Insights response needs review.');card.append(text('p',label+': '+(m.status==='available'?m.value:m.status==='not_available'?'Not available':'Could not read')));}panel.append(card);}
  scheduledInsightsWeek={start:r.start,end:r.end,total:r.total_verified};for(const post of r.items)scheduledInsightsRows.push({post,checked:r.collected_at});$('scheduled-insights-export').dataset.controlUnavailable=scheduledInsightsRows.length?'false':'true';
  if(!r.total_verified)panel.append(text('p','No verified scheduled Instagram posts in this week. Upcoming posts have no audience figures yet.'));
