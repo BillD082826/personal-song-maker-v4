@@ -1,3 +1,4 @@
+import {protectDatabasePool} from './lib/database-pool-safety.mjs';
 import {musicInputProblem} from './lib/music-input-rules.mjs';
 import {publicCustomerReviews} from './lib/public-customer-reviews.mjs';
 import {songStarterEmailButton} from './lib/marketing-song-starter.mjs';
@@ -210,7 +211,7 @@ app.use(express.static("public"));
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const { Pool } = pg;
 const pool = process.env.DATABASE_URL
-  ? new Pool({ connectionString: process.env.DATABASE_URL })
+  ? protectDatabasePool(new Pool({ connectionString: process.env.DATABASE_URL }))
   : null;
 
 // Hosted planning is opt-in. No platform sender or credentials are enabled here.
