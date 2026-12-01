@@ -310,6 +310,7 @@ $('facebook-worker-status').onclick=()=>action(async()=>{
   if(r.last_tick)panel.append(text('p','Last check: '+new Date(r.last_tick).toLocaleString('en-US',{timeZone:'America/New_York'})+' Eastern'));
   const labels={idle:'No eligible approved post',waiting:'Waiting for an approved time',paused:'Planner paused',verified:'Last delivery verified',needs_review:'Stopped — delivery needs review; do not resend'};
   if(labels[r.last_outcome])panel.append(text('p',labels[r.last_outcome]));
+  if(r.last_error)panel.append(text('p',r.last_error));
   if(r.needs_attention)panel.append(text('p','Attention required: no recent worker check or an unresolved delivery. Review before enabling or resending.'));
  }catch(e){panel.replaceChildren(text('p','Scheduler status could not be checked. Nothing was sent by this check.'));throw e;}
 });
@@ -382,6 +383,7 @@ function renderSchedulerAlerts(platforms){
   if(!item.enabled||item.needs_attention){
    const row=text('div','','scheduler-issue scheduler-issue-stop');
    row.append(text('strong',platform+(item.enabled?' delivery needs review':' scheduling is off')));
+   if(item.last_error)row.append(text('p',item.last_error));
    if(item.needs_attention)row.append(text('p','Check the Page or account for the original post before attempting another send.'));
    const controls=text('button','Open '+platform+' Scheduler Controls','secondary');
    controls.onclick=()=>view('controls');
@@ -434,6 +436,7 @@ async function loadSchedulerControls(){
   if(item.last_tick)card.append(text('p','Last check: '+new Date(item.last_tick).toLocaleString('en-US',{timeZone:'America/New_York',timeZoneName:'short'})));
   const outcomes={idle:'No approved post is due yet.',waiting:'Waiting for the next approved time.',paused:'The planner is paused.',verified:'The last delivery was verified.',needs_review:'Delivery stopped for review. A post may already exist; do not resend it.'};
   if(outcomes[item.last_outcome])card.append(text('p',outcomes[item.last_outcome]));
+  if(item.last_error)card.append(text('p',item.last_error));
   if(item.needs_attention)card.append(text('p','Attention needed: open the Posting Report and check the platform for the existing post. Do not create a replacement until the result is resolved.'));
   for(const reason of item.reasons)card.append(text('p',reason));
   for(const post of item.queue)card.append(text('p',post.name+(post.board_name?' · '+post.board_name:'')+' · '+(post.scheduled_at?new Date(post.scheduled_at).toLocaleString('en-US',{timeZone:'America/New_York',timeZoneName:'short'}):'Time needs review')));
