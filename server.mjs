@@ -1,3 +1,4 @@
+import {WeeklyMarketingEmail} from './lib/weekly-marketing-email.mjs';
 import {protectDatabasePool} from './lib/database-pool-safety.mjs';
 import {musicInputProblem} from './lib/music-input-rules.mjs';
 import {publicCustomerReviews} from './lib/public-customer-reviews.mjs';
@@ -217,6 +218,7 @@ const pool = process.env.DATABASE_URL
 // Hosted planning is opt-in. No platform sender or credentials are enabled here.
 const hostedSchedulerEnabled = process.env.AD_SCHEDULER_ENABLED === "true";
 app.use('/social-scheduler-video',instagramPublicVideoRouter({pool,enabled:hostedSchedulerEnabled}));
+const weeklyMarketingEmail = new WeeklyMarketingEmail(pool);
 const hostedScheduler = new HostedScheduler(pool,{pinterestBoards:pinterestSchedulerBoards({pool,env:process.env,publicBase:PUBLIC_BASE_URL})});
 app.use("/api/admin/ad-scheduler/pinterest-sandbox", pinterestConnectionRouter({
   requireAdmin, store: new PinterestStore(pool), env: process.env,
@@ -248,6 +250,7 @@ app.use("/api/admin/ad-scheduler", schedulerRouter({
   }}),
   performance: performanceReader({pool,env:process.env,publicBase:PUBLIC_BASE_URL}),
   scheduledPerformance: scheduledPerformanceReader({pool,env:process.env}),
+  weeklyEmail: weeklyMarketingEmail,
   publicOrigin: new URL(PUBLIC_BASE_URL).origin, adminOriginAllowed: ADMIN_ORIGINS.allows
 }));
 app.use("/admin/ad-scheduler", schedulerPages({ requireAdmin, enabled: hostedSchedulerEnabled }));
@@ -7172,8 +7175,9 @@ app.listen(port, "0.0.0.0", () => {
  console.log(`LyriBop V5 test running on port ${port}`);
  const facebookStarted=facebookWorker.start(),instagramStarted=instagramWorker.start();
  const pinterestStarted = pinterestWorker.start();
- if(facebookStarted||instagramStarted||pinterestStarted){
+ const weeklyEmailStarted = weeklyMarketingEmail.start();
+ if(facebookStarted||instagramStarted||pinterestStarted||weeklyEmailStarted){
   // Stop accepting new jobs on shutdown. Interrupted claims remain permanently guarded.
-  process.once('SIGTERM',()=>{void Promise.all([facebookWorker.stop(),instagramWorker.stop(),pinterestWorker.stop()]).finally(()=>process.exit(0));});
+  process.once('SIGTERM',()=>{void Promise.all([facebookWorker.stop(),instagramWorker.stop(),pinterestWorker.stop(),weeklyMarketingEmail.stop()]).finally(()=>process.exit(0));});
  }
 });

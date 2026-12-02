@@ -481,7 +481,7 @@ async function loadWeeklyReport(){
  for(const item of r.items){const row=text('tr','');for(const value of [item.name,item.platform,item.day+' '+item.time,labels[item.outcome]||'Needs review',item.platform==='instagram'?'See audience figures below':'Not available in this report'])row.append(text('td',value));table.append(row);}panel.append(table);if(!r.items.length)panel.append(text('p','No plans scheduled in this week.'));weeklyResult=r;$('weekly-export').dataset.controlUnavailable='false';
  }catch(e){panel.replaceChildren(text('p','Weekly report could not be read. No plans or posts changed.'));throw e;}
 }
-async function loadAdPerformance(){await loadWeeklyReport();await loadScheduledInsights();}
+async function loadAdPerformance(){await Promise.all([loadWeeklyReport(),loadWeeklyEmailStatus()]);await loadScheduledInsights();}
 $('weekly-refresh').onclick=()=>action(loadAdPerformance);
 $('weekly-start').onchange=()=>{weeklyResult=null;$('weekly-export').disabled=true;$('weekly-export').dataset.controlUnavailable='true';$('weekly-result').replaceChildren(text('p','Date changed. Refresh Ad Report to read this period.'));};
 $('weekly-export').onclick=()=>{if(!weeklyResult)return;const csvCell=value=>'"'+String(value??'').replace(/^\s*[=+@-]/,"'$&").replace(/"/g,'""')+'"';const rows=[['Week start','Week end','Advertisement','Platform','Scheduled day Eastern','Scheduled time Eastern','Result','Verified at UTC','Audience metrics'],...weeklyResult.items.map(i=>[weeklyResult.start,weeklyResult.end,i.name,i.platform,i.day,i.time,i.outcome,i.verified_at,'Not connected'])];const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='LyriBop-week-'+weeklyResult.start+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
@@ -511,3 +511,17 @@ $('scheduled-insights-export').onclick=()=>{
  const cell=v=>'"'+String(v??'').replace(/^\s*[=+@\-\t\r]/,"'$&").replace(/"/g,'""')+'"';
  download(rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8','LyriBop-Instagram-lifetime-'+scheduledInsightsWeek.start+'.csv');
 };
+
+let weeklyEmailEnabled=false;
+async function loadWeeklyEmailStatus(){
+ const panel=$('weekly-email-status'),toggle=$('weekly-email-toggle'),test=$('weekly-email-test');
+ if(!hosted){panel.textContent='Open the hosted planner to manage email reports.';return;}
+ try{const r=await request('/weekly-email-status');if(r.recipient!=='lyribop@gmail.com'||typeof r.enabled!=='boolean')throw Error('Email status unavailable.');weeklyEmailEnabled=r.enabled;panel.replaceChildren(text('strong',r.enabled?'Weekly email ON':'Weekly email OFF'));
+ if(r.enabled&&r.next_at)panel.append(text('p','Next report: '+new Date(r.next_at).toLocaleString('en-US',{timeZone:'America/New_York',timeZoneName:'short'})));
+ for(const [label,item] of [['Last weekly report',r.last_weekly],['Last test',r.last_test]])if(item)panel.append(text('p',label+': '+(item.state==='accepted'?'Accepted by email provider':item.state==='sending'?'Sending — do not repeat':item.state==='uncertain'?'Needs review — check your inbox before trying again':item.state==='failed'?'Email rejected — setup needs review':'Preparing')+' · week starting '+item.week_start));
+ toggle.textContent=r.enabled?'Turn Weekly Email Off':'Turn Weekly Email On';toggle.dataset.controlUnavailable=String(r.setup_required||!r.email_configured);test.dataset.controlUnavailable=String(r.setup_required||!r.email_configured||r.last_test?.week_start===r.report_start);
+ if(r.setup_required||!r.email_configured)panel.append(text('p','Report storage or email setup needs attention.'));
+ }catch{panel.replaceChildren(text('p','Weekly email status could not be read. No email was sent.'));toggle.dataset.controlUnavailable='true';test.dataset.controlUnavailable='true';}
+}
+$('weekly-email-toggle').onclick=()=>action(async()=>{if(!confirm((weeklyEmailEnabled?'Stop':'Enable')+' weekly reports to lyribop@gmail.com every Monday at 9 a.m. Eastern?'))return;await request('/weekly-email-settings',{enabled:!weeklyEmailEnabled,confirm:true});await loadWeeklyEmailStatus();});
+$('weekly-email-test').onclick=()=>action(async()=>{if(!confirm('Send one test weekly report to lyribop@gmail.com? This does not change any ad schedule.'))return;await request('/weekly-email-test',{confirm:true});await loadWeeklyEmailStatus();});

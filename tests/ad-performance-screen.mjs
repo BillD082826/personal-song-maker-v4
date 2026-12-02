@@ -12,5 +12,5 @@ test('opening hosted Ad Performance reads report automatically, other views and 
  for(const hosted of [true,false]){let reads=0;const context={hosted,render(){},$:()=>({}),document:{querySelectorAll:()=>[]},action:async fn=>fn(),loadAdPerformance:()=>{reads++;}};const view=runInNewContext(body+';view',context);view('performance');await Promise.resolve();assert.equal(reads,hosted?1:0);view('planner');assert.equal(reads,hosted?1:0);}
 });
 test('one refresh loads delivery summary then current audience data',async()=>{
- const body=source.slice(source.indexOf('async function loadAdPerformance()'),source.indexOf("$('weekly-refresh').onclick=()=>action(loadAdPerformance);"));const calls=[];const load=runInNewContext(body+';loadAdPerformance',{loadWeeklyReport:async()=>calls.push('delivery'),loadScheduledInsights:async()=>calls.push('audience')});await load();assert.deepEqual(calls,['delivery','audience']);
+ const body=source.slice(source.indexOf('async function loadAdPerformance()'),source.indexOf("$('weekly-refresh').onclick=()=>action(loadAdPerformance);"));const calls=[];const load=runInNewContext(body+';loadAdPerformance',{loadWeeklyReport:async()=>calls.push('delivery'),loadScheduledInsights:async()=>calls.push('audience'),loadWeeklyEmailStatus:async()=>calls.push('email')});await load();assert.deepEqual(calls,['delivery','email','audience']);
 });
