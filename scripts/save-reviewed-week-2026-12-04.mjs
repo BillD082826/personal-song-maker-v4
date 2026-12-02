@@ -20,7 +20,7 @@ try{
    if(ad.platform==='pinterest')snapshot.pinterest_board={id:board.id,name:board.name,account:'lyribop'};
    if(ad.format==='video'){
     const {bytes,digest}=await read(ad.video);Object.assign(snapshot,{format:'video',video:ad.video,video_bytes:bytes.length,video_sha256:digest,image_sha256:digest});
-    if(ad.platform==='instagram'){if(ad.prepared_video?.sha256!==digest||ad.prepared_video.bytes!==bytes.length)throw Error('Instagram video preparation changed.');snapshot.publishing_media={format:'mp4',sha256:digest,path:`/social-scheduler-video/${digest}.mp4`};}validateVideo(snapshot,bytes);
+    if(ad.platform==='instagram'){if(ad.prepared_video?.sha256!==digest||ad.prepared_video.bytes!==bytes.length)throw Error('Instagram video preparation changed.');snapshot.publishing_media={format:'mp4',sha256:digest,path:`/social-scheduler-video/${digest}.mp4`};}if(ad.platform==='pinterest')snapshot.video_cover_time=1;validateVideo(snapshot,bytes);
    }else{
     const images=[];for(const path of paths){const {bytes,digest}=await read(path);if(bytes.length>12*1024*1024||!bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid reviewed PNG.');const image={image:path,image_sha256:digest};if(ad.format==='story_collection')validatePanel(bytes,digest);if(ad.platform==='instagram'){image.publishing_media=await preparedInstagramMedia(publicRoot,bytes);if(!image.publishing_media)throw Error('Instagram image is not prepared.');}images.push(image);}
     Object.assign(snapshot,images[0]);if(ad.format==='story_collection'){snapshot.format='story_collection';snapshot.panels=images;if(ad.platform==='pinterest')snapshot.pinterest_collection_text='caption_v1';validateCollection(snapshot);}
