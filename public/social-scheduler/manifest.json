@@ -1484,6 +1484,106 @@
       "path": "/social-scheduler/f5c987ea49d569182267217b09fb7543878ef6ee087e340bb346a234d6f996f1.jpg",
       "width": 1254,
       "height": 1254
+    },
+    {
+      "ad_id": 111,
+      "panel_index": 0,
+      "layout": "original-ratio",
+      "source_sha256": "6e8d4d8bd5e83d65ea88a001dd03465a0960791524787e1b6d1db483dddbfc27",
+      "jpeg_sha256": "5b4d2ea1a78bdeadf3fdcefa221ff195e3ad03d98240d11838774a9f0e14b16c",
+      "path": "/social-scheduler/5b4d2ea1a78bdeadf3fdcefa221ff195e3ad03d98240d11838774a9f0e14b16c.jpg",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ad_id": 114,
+      "panel_index": 0,
+      "layout": "original-ratio",
+      "source_sha256": "10b4518658a29637ba9ac5194713f93c6eb816f7dedc0605462b82873fc5f2ee",
+      "jpeg_sha256": "ae461b0edd60b45abef4a3da0b31d37e5bab845bb83ff376e6f26dd3c3a18607",
+      "path": "/social-scheduler/ae461b0edd60b45abef4a3da0b31d37e5bab845bb83ff376e6f26dd3c3a18607.jpg",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ad_id": 114,
+      "panel_index": 1,
+      "layout": "original-ratio",
+      "source_sha256": "06108058e97b8e79ca5f00521bde610bd58cb8264b4bde7a72c5d20a2aab2b2e",
+      "jpeg_sha256": "f43b66a0267be0084d397dee238d6bdc2c71cff02d4401047eae749ca1efeae2",
+      "path": "/social-scheduler/f43b66a0267be0084d397dee238d6bdc2c71cff02d4401047eae749ca1efeae2.jpg",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ad_id": 114,
+      "panel_index": 2,
+      "layout": "original-ratio",
+      "source_sha256": "d5505b34f161cc525c61b6ab308c88208ae5c128c1ecd1b7f3be61a15ddd6a0b",
+      "jpeg_sha256": "5425a4b5f09db721ab6c41d87f64e1ea14cf9b78796c9aa5779b694d95a51c13",
+      "path": "/social-scheduler/5425a4b5f09db721ab6c41d87f64e1ea14cf9b78796c9aa5779b694d95a51c13.jpg",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ad_id": 114,
+      "panel_index": 3,
+      "layout": "original-ratio",
+      "source_sha256": "90cc2760b80cf461269214f23b11ec071644df464d012e24b86bcd732082a2bd",
+      "jpeg_sha256": "4be1e424e1339a95a3327b7f9acee540569054809c81ed137b379098201bf5bf",
+      "path": "/social-scheduler/4be1e424e1339a95a3327b7f9acee540569054809c81ed137b379098201bf5bf.jpg",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ad_id": 105,
+      "panel_index": 0,
+      "layout": "original-ratio",
+      "source_sha256": "f41f833f821cdd4204341ab9e15838fe9c406feb982cc3e62d1a0b2d2e23aa2f",
+      "jpeg_sha256": "352b56fc938e959bd15ba7bf74dbe681bbb78aede23ca69b73bcb9a49987ec56",
+      "path": "/social-scheduler/352b56fc938e959bd15ba7bf74dbe681bbb78aede23ca69b73bcb9a49987ec56.jpg",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ad_id": 108,
+      "panel_index": 0,
+      "layout": "original-ratio",
+      "source_sha256": "8d4ba3733df1afaadb5587d6f9530bc1340707d11f0cbd656df719b7330130db",
+      "jpeg_sha256": "0f90c5e6a5cb07ea5eeab61f501c32c86aef70c4d1f5c17e7be13c5bcf1d7866",
+      "path": "/social-scheduler/0f90c5e6a5cb07ea5eeab61f501c32c86aef70c4d1f5c17e7be13c5bcf1d7866.jpg",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ad_id": 108,
+      "panel_index": 1,
+      "layout": "original-ratio",
+      "source_sha256": "3bcbb90d614103385c194bfa628f8354c3fee0b7cdf4c378095904cf3cb95e3d",
+      "jpeg_sha256": "9b2f643e360309b91215e8f007c1ab298c1436e24fe60d9a4924c072c309cf93",
+      "path": "/social-scheduler/9b2f643e360309b91215e8f007c1ab298c1436e24fe60d9a4924c072c309cf93.jpg",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ad_id": 108,
+      "panel_index": 2,
+      "layout": "original-ratio",
+      "source_sha256": "970cc7e5828425961a2456650e808641beceb96bb7af4718a42deff4c9278603",
+      "jpeg_sha256": "3d3e6d3ca7e57cc4af64b5e36d8550a48de57720adfa18e6e9fb3c4fc42d593a",
+      "path": "/social-scheduler/3d3e6d3ca7e57cc4af64b5e36d8550a48de57720adfa18e6e9fb3c4fc42d593a.jpg",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ad_id": 108,
+      "panel_index": 3,
+      "layout": "original-ratio",
+      "source_sha256": "81b7b7ed76e6d88733c4762f98c2d23d3eed6228a64837d988c1148d2665b6d6",
+      "jpeg_sha256": "6993872b055087491cbc41dcc6e6aa4126a3a95b93fb657ddccc00d030817055",
+      "path": "/social-scheduler/6993872b055087491cbc41dcc6e6aa4126a3a95b93fb657ddccc00d030817055.jpg",
+      "width": 1080,
+      "height": 1080
     }
   ]
 }

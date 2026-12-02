@@ -1,0 +1,3 @@
+import pg from 'pg';import {protectDatabasePool} from '../lib/database-pool-safety.mjs';import {refreshPinterestAuthorization} from '../lib/pinterest-authorization-refresh.mjs';
+if(process.argv.length!==3||process.argv[2]!=='--refresh-existing')throw Error('Choose --refresh-existing for the existing account and unchanged permissions.');
+const pool=protectDatabasePool(new pg.Pool({connectionString:process.env.DATABASE_URL}));try{console.log(JSON.stringify(await refreshPinterestAuthorization({pool,confirm:true})));}catch{console.error('Pinterest renewal needs review. No post was sent.');process.exitCode=1;}finally{await pool.end();}
