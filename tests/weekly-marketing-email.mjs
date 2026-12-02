@@ -9,7 +9,7 @@ test('calendar is prior Monday–Sunday, 9am Eastern, including DST and Sunday U
  assert.equal(weeklyEmailWindow(new Date('2026-11-02T13:00:00Z')).due_at,'2026-11-02T14:00:00.000Z');
 });
 test('report escapes untrusted ad names, labels unavailable visits and baseline, does not invent a weekly audience trend',()=>{
- const m=model();m.points=['<img src=x onerror=bad>'];const {html,text,subject}=renderWeeklyMarketingReport(m,{test:true});assert(!html.includes('<img src=x'));assert(html.includes('&lt;img'));assert.match(html,/Not available — visitor tracking/);assert.match(html,/Baseline not available yet/);assert.match(html,/20.0%/);assert.match(text,/lifetime/);assert.match(subject,/Test/);assert(!text.includes('undefined'));assert.match(html,/lyribop@gmail.com/);
+ const m=model();m.points=['<img src=x onerror=bad>'];const {html,text,subject}=renderWeeklyMarketingReport(m,{test:true});assert(!html.includes('<img src=x'));assert(html.includes('&lt;img'));assert.match(html,/Not available — visitor tracking/);assert.match(html,/Baseline not available yet/);assert.match(html,/20.0%/);assert.match(text,/lifetime/);assert.match(subject,/Test/);assert(!text.includes('undefined'));assert.match(html,/lyribop@gmail.com/);assert.match(html,/<meta charset="utf-8">/);
 });
 function fixture({enabled=true,enabledAt='2026-11-20T14:00:00Z',now='2026-12-02T14:00:00Z',uncertain=false,reject=false}={}){
  const runs=new Map(),settings={enabled,enabled_at:enabledAt,recipient:REPORT_RECIPIENT};let lock=false,sends=0,reads=0,lastBody,clock=new Date(now);
