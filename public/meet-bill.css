@@ -1,0 +1,10 @@
+#meet-bill{padding-top:28px;padding-bottom:28px}
+#meet-bill .founder-card{max-width:900px;margin:auto;display:grid;grid-template-columns:224px minmax(0,1fr);align-items:center;gap:36px;background:#fff;border:1px solid #e7ddef;border-radius:24px;padding:36px;text-align:left;box-shadow:0 8px 28px #35214a0c}
+#meet-bill .founder-portrait{display:block;width:100%;height:auto;border-radius:20px}
+#meet-bill .founder-story{min-width:0}
+#meet-bill .founder-eyebrow{color:#6735bd;font-size:13px;font-weight:bold;letter-spacing:1.4px;margin:0 0 12px}
+#meet-bill h2{font-family:Georgia,serif;font-size:36px;line-height:1.15;margin:0 0 20px}
+#meet-bill .founder-story>p:not(.founder-eyebrow):not(.founder-signature):not(.founder-location){font-size:17px;line-height:1.75;margin:0 0 16px}
+#meet-bill .founder-signature{font-family:Georgia,serif;font-size:25px;font-style:italic;color:#6735bd;margin:20px 0 6px}
+#meet-bill .founder-location{color:#695d73;font-size:14px;line-height:1.5;margin:0}
+@media(max-width:650px){#meet-bill .founder-card{grid-template-columns:minmax(0,1fr);gap:26px;padding:26px 22px}#meet-bill .founder-portrait{max-width:180px;margin:0 auto}#meet-bill h2{font-size:30px}#meet-bill .founder-eyebrow{font-size:12px;letter-spacing:1px}}
