@@ -69,3 +69,11 @@ test('dashboard reports stale or recovering workers truthfully across separate p
 test('posting database connections have bounded waits and a separate small pool',()=>{
  const opts=postingPoolOptions('test-only');assert.equal(opts.max,6);assert(opts.connectionTimeoutMillis>0);assert(opts.statement_timeout>0);assert(opts.query_timeout>opts.statement_timeout);assert.equal(opts.keepAlive,true);
 });
+
+test('approval reads and delivery transactions preserve the original database fault and destroy timed-out clients',async()=>{
+ const {readApprovedPilot}=await import('../lib/facebook-timed-pilot.mjs');const {readApprovedInstagram}=await import('../lib/instagram-scheduler-approved.mjs');const {readApprovedPinterest}=await import('../lib/pinterest-scheduler-approved.mjs');const {DeliveryRecords}=await import('../lib/ad-delivery-records.mjs');const {PinterestVideoUploads}=await import('../lib/pinterest-video-uploads.mjs');
+ for(const operation of [p=>readApprovedPilot(p,'12345678-1234-4234-8234-123456789012'),p=>readApprovedInstagram(p,'12345678-1234-4234-8234-123456789012'),p=>readApprovedPinterest(p,'12345678-1234-4234-8234-123456789012'),p=>new DeliveryRecords(p).transaction(async()=>{throw Error('Query read timeout');}),p=>new PinterestVideoUploads(p).transaction(async()=>{throw Error('Query read timeout');})]){
+  let destroyed;const pool={connect:async()=>({query:async sql=>{if(sql.startsWith('BEGIN'))return {};throw Error(sql==='ROLLBACK'?'second error':'Query read timeout');},release:x=>{destroyed=x;}})};
+  await assert.rejects(operation(pool),/Query read timeout/);assert.equal(destroyed,true);
+ }
+});
