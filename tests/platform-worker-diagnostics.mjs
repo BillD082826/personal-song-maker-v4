@@ -36,7 +36,7 @@ for(const [platform,Worker] of Object.entries({facebook:FacebookHostedWorker,ins
   if(sql.includes('SELECT a.plan_id,a.scheduled_at'))return {rows:[{plan_id:'test-id',scheduled_at:'2026-12-01T18:00:00Z'}]};
   return {rows:[],rowCount:1};
  };
- pool.connect=async()=>{pool.emit('connect',client);return client;};
+ const fresh={release(){},async query(sql,args){if(sql.startsWith('SELECT platform,state'))return {rows:[{platform,state:'publishing'}]};assert.match(sql,/enabled=FALSE/);enabled=false;code=args[2];return {rowCount:1};}};let connects=0;pool.connect=async()=>{if(connects++)return fresh;pool.emit('connect',client);return client;};
  pool.query=async(sql,args)=>{assert.match(sql,/enabled=FALSE/);enabled=false;code=args[2];return {rowCount:1};};
  const env={DATABASE_URL:'test',AD_SCHEDULER_ENABLED:'true',AD_SCHEDULER_META_CONNECTIONS_ENABLED:'true',AD_SCHEDULER_PINTEREST_CONNECTIONS_ENABLED:'true',AD_SCHEDULER_PINTEREST_PIN_REVIEW_ENABLED:'true',[`AD_SCHEDULER_${platform.toUpperCase()}_WORKER_ENABLED`]:'true'};
  const w=new Worker(pool,{env,clock:()=>new Date('2026-12-01T18:00:00Z'),readApproval:async()=>({}),dispatch:async()=>{sends++;client.emit('error',Error('PRIVATE'));throw Error('PRIVATE');}});

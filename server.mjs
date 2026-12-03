@@ -1,3 +1,5 @@
+import {linkWorkerStatusPools} from './lib/worker-recovery.mjs';
+import {postingPoolOptions} from './lib/database-pool-safety.mjs';
 import {WeeklyMarketingEmail} from './lib/weekly-marketing-email.mjs';
 import {protectDatabasePool} from './lib/database-pool-safety.mjs';
 import {musicInputProblem} from './lib/music-input-rules.mjs';
@@ -7166,10 +7168,12 @@ const automaticSellerReportsInterval = setInterval(() => {
 automaticSellerReportsInterval.unref?.();
 
 // Separate opt-in hosted worker. Existing approved plans alone never turn this on.
-const facebookWorker=new FacebookHostedWorker(pool,{dispatch:approval=>runScheduledFacebookPilot({pool,records:new DeliveryRecords(pool),connections:new MetaPublishingConnections(pool),approval,requireWorkerEnabled:true})});
-const instagramWorker=new InstagramHostedWorker(pool,{dispatch:approval=>runScheduledInstagramDelivery({pool,records:new InstagramDeliveryRecords(pool),connections:new MetaPublishingConnections(pool),approval,requireWorkerEnabled:true})});
-const pinterestWorker = new PinterestHostedWorker(pool, {
-  dispatch: approval => dispatchScheduledPinterest({ pool, approval, publicBase: PUBLIC_BASE_URL })
+const postingPool=pool?protectDatabasePool(new Pool(postingPoolOptions(process.env.DATABASE_URL))):null;
+if(pool)linkWorkerStatusPools(pool,postingPool);
+const facebookWorker=new FacebookHostedWorker(postingPool,{dispatch:approval=>runScheduledFacebookPilot({pool:postingPool,records:new DeliveryRecords(postingPool),connections:new MetaPublishingConnections(postingPool),approval,requireWorkerEnabled:true})});
+const instagramWorker=new InstagramHostedWorker(postingPool,{dispatch:approval=>runScheduledInstagramDelivery({pool:postingPool,records:new InstagramDeliveryRecords(postingPool),connections:new MetaPublishingConnections(postingPool),approval,requireWorkerEnabled:true})});
+const pinterestWorker = new PinterestHostedWorker(postingPool, {
+  dispatch: approval => dispatchScheduledPinterest({ pool:postingPool, approval, publicBase: PUBLIC_BASE_URL })
 });
 app.listen(port, "0.0.0.0", () => {
  console.log(`LyriBop V5 test running on port ${port}`);

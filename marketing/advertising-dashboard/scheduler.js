@@ -433,9 +433,9 @@ async function loadSchedulerControls(){
  panel.replaceChildren();
  for(const item of r.platforms){
   if(!['facebook','instagram','pinterest'].includes(item.platform)||typeof item.enabled!=='boolean'||!Array.isArray(item.queue)||!Array.isArray(item.reasons))throw Error('Scheduler status needs review.');
-  const name=item.platform==='facebook'?'Facebook':item.platform==='instagram'?'Instagram':'Pinterest',card=text('article','','card');card.append(text('h3',name),text('strong',item.enabled?'ON · approved posts only':'OFF'),text('p',item.queue.length+' approved posts waiting'));
+  const name=item.platform==='facebook'?'Facebook':item.platform==='instagram'?'Instagram':'Pinterest',card=text('article','','card');card.append(text('h3',name),text('strong',item.status_label||(item.enabled?'ON · approved posts only':'OFF')),text('p',item.queue.length+' approved posts waiting'));
   if(item.last_tick)card.append(text('p','Last check: '+new Date(item.last_tick).toLocaleString('en-US',{timeZone:'America/New_York',timeZoneName:'short'})));
-  const outcomes={idle:'No approved post is due yet.',waiting:'Waiting for the next approved time.',paused:'The planner is paused.',verified:'The last delivery was verified.',needs_review:'Delivery stopped for review. A post may already exist; do not resend it.'};
+  const outcomes={reconnecting:'The database connection is recovering. No uncertain post is retried.',idle:'No approved post is due yet.',waiting:'Waiting for the next approved time.',paused:'The planner is paused.',verified:'The last delivery was verified.',needs_review:'Delivery stopped for review. A post may already exist; do not resend it.'};
   if(outcomes[item.last_outcome])card.append(text('p',outcomes[item.last_outcome]));
   if(item.last_error)card.append(text('p',item.last_error));
   if(item.needs_attention)card.append(text('p','Attention needed: open the Posting Report and check the platform for the existing post. Do not create a replacement until the result is resolved.'));
