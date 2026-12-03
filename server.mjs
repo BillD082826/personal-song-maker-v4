@@ -1094,10 +1094,8 @@ function createMarketingUnsubscribeToken() {
 }
 
 async function sendMarketingEmail(recipient) {
-  const apiKey = process.env.RESEND_API_KEY;
-
-  if (!apiKey) {
-    throw new Error("Resend is not configured.");
+  if (!transactionalEmailReady()) {
+    throw new Error("LyriBop email is not configured.");
   }
 
   const unsubscribeUrl = `${PUBLIC_BASE_URL}/api/marketing/unsubscribe?token=${encodeURIComponent(recipient.unsubscribe_token)}`;
@@ -1105,10 +1103,10 @@ async function sendMarketingEmail(recipient) {
   const safeSubject = sanitizeEmailSubject(recipient.subject);
   const safeMessage = escapeHtml(recipient.message).split("\n").join("<br>");
 
-  const response = await fetch("https://api.resend.com/emails", {
+  const response = await sendTransactionalEmail("https://api.resend.com/emails", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${process.env.RESEND_API_KEY || "gmail-transport"}`,
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
