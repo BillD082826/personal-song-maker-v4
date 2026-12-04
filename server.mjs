@@ -1,3 +1,4 @@
+import {MARKETING_CONSENT_SCHEMA,installMarketingResubscribe} from './lib/marketing-resubscribe.mjs';
 import {linkWorkerStatusPools} from './lib/worker-recovery.mjs';
 import {postingPoolOptions} from './lib/database-pool-safety.mjs';
 import {WeeklyMarketingEmail} from './lib/weekly-marketing-email.mjs';
@@ -287,6 +288,7 @@ async function initializeDatabase() {
   `);
 
   await pool.query(INCOME_TAX_SCHEMA);
+  await pool.query(MARKETING_CONSENT_SCHEMA);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS backup_history (
@@ -2805,6 +2807,7 @@ app.get("/api/admin/reports/customers", requireAdmin, async (req, res) => {
 // ==============================
 // Customer Marketing
 // ==============================
+installMarketingResubscribe(app,{pool,requireAdmin,publicBase:PUBLIC_BASE_URL,adminOriginAllowed:ADMIN_ORIGINS.allows,secret:process.env.ADMIN_PASSWORD,limiter:orderLimiter});
 
 app.get("/api/marketing/unsubscribe", async (req, res) => {
   try {
@@ -2847,6 +2850,7 @@ app.get("/api/marketing/unsubscribe", async (req, res) => {
           <h1>You’re unsubscribed</h1>
           <p>You will no longer receive LyriBop marketing emails.</p>
           <p>Your transactional emails, such as song delivery messages, are not affected.</p>
+          <p><a href="/api/marketing/resubscribe?token=${encodeURIComponent(token)}">Subscribe again</a></p>
         </body>
       </html>
     `);

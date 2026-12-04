@@ -5969,8 +5969,16 @@ function showMarketingCustomerDetails() {
     return;
   }
 
+  const consentPanel=document.createElement('div');
+  consentPanel.style.marginTop='12px';
+  const historyButton=document.createElement('button');historyButton.type='button';historyButton.textContent='View resubscription consent';
+  historyButton.addEventListener('click',async()=>{try{const r=await fetch('/api/admin/marketing/consent?email='+encodeURIComponent(customer.email));const data=await r.json();if(!r.ok)throw Error(data.error);const text=document.createElement('p');text.style.whiteSpace='pre-wrap';text.textContent=data.events.length?data.events.map(e=>new Date(e.created_at).toLocaleString()+' — '+(e.source==='admin'?'Admin recorded request':'Customer confirmed')+'\n'+e.consent_note).join('\n\n'):'No resubscription consent recorded yet.';consentPanel.append(text);historyButton.disabled=true;}catch(e){alert(e.message||'Could not load consent.');}});
+  consentPanel.append(historyButton);
   if (customer.marketing_opt_out) {
     details.innerHTML = "<strong>Marketing opted out.</strong><br>This customer cannot receive marketing email.";
+    const restoreButton=document.createElement('button');restoreButton.type='button';restoreButton.textContent="Record customer's request to resubscribe";restoreButton.style.marginTop='12px';
+    restoreButton.addEventListener('click',async()=>{const note=prompt('Only continue if '+customer.email+' explicitly asked to receive marketing emails again. Record how and when they asked (10–500 characters):');if(note===null)return;if(note.trim().length<10||note.trim().length>500){alert('Please record the request in 10–500 characters.');return;}if(!confirm('Confirm '+customer.email+' requested resubscription. This saves consent and does not send an email.'))return;restoreButton.disabled=true;try{const r=await fetch('/api/admin/marketing/resubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:customer.email,note:note.trim(),confirmed:true})});const data=await r.json();if(!r.ok)throw Error(data.error);await loadMarketingCustomers();document.getElementById('marketingCustomerSelect').value=customer.email;showMarketingCustomerDetails();document.getElementById('marketingSendMessage').textContent='Subscription restored and consent recorded. No email sent.';}catch(e){alert(e.message||'Could not save preference.');restoreButton.disabled=false;}});
+    details.append(document.createElement('br'),restoreButton,consentPanel);
     sendButton.disabled = true;
     return;
   }
@@ -5986,6 +5994,7 @@ function showMarketingCustomerDetails() {
   if(Number(customer.paid_order_count || 0) === 0){
     details.innerHTML += '<br>This customer requested a free preview and has not purchased yet. You can send a follow-up email.';
   }
+  details.append(consentPanel);
   sendButton.disabled = customer.marketingEligible !== true;
 }
 

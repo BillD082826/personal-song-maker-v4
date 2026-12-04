@@ -20,7 +20,7 @@ r=route('post','/api/admin/marketing/send',[opted]);res=response();await r.handl
 r=route('post','/api/admin/marketing/send-all',[free]);res=response();await r.handler({body:{subject:'Hello',message:'Message'}},res);assert.equal(res.body.sentCount,1);assert.ok(r.calls[0].sql.includes('o.is_test = FALSE'));assert.ok(r.calls[0].sql.includes('COALESCE(mp.marketing_opt_out, FALSE) = FALSE'));assert.ok(!r.calls[0].sql.includes('WHERE o.paid_at IS NOT NULL'));
 const html=await readFile(new URL('../public/admin.html',import.meta.url),'utf8');const start=html.indexOf('function showMarketingCustomerDetails()');const fn=html.slice(start,html.indexOf('\nasync function sendMarketingEmailFromAdmin',start));
 for(const [customer,disabled] of [[{...free,marketingEligible:true},false],[{...opted,marketingEligible:false},true]]){
- const elements={marketingCustomerSelect:{value:customer.email},marketingCustomerDetails:{},marketingSendButton:{disabled:true}};
- vm.runInNewContext(fn+';showMarketingCustomerDetails();',{document:{getElementById:id=>elements[id]},marketingCustomers:[customer],escapeHtml:x=>String(x)});assert.equal(elements.marketingSendButton.disabled,disabled);
+ const elements={marketingCustomerSelect:{value:customer.email},marketingCustomerDetails:{append(){}},marketingSendButton:{disabled:true}};
+ vm.runInNewContext(fn+';showMarketingCustomerDetails();',{document:{getElementById:id=>elements[id],createElement:()=>({style:{},append(){},addEventListener(){}})},marketingCustomers:[customer],escapeHtml:x=>String(x)});assert.equal(elements.marketingSendButton.disabled,disabled);
 }
 console.log('PASS free-preview eligibility, individual and bulk routes, opt-out/test exclusions, and Send-button states. No external emails sent.');
