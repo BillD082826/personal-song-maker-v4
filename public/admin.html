@@ -934,8 +934,13 @@
 <label>Offer <select id="promoKind"><option value="free">Free complete song</option><option value="percent">Percentage off</option></select></label>
 <label>Percentage <input id="promoPercent" type="number" min="1" max="99" value="20" disabled></label>
 <label>Number of codes <input id="promoQuantity" type="number" min="1" max="100" value="1" required></label>
-<label>Expiration (optional, your local time) <input id="promoExpiry" type="text" inputmode="text" maxlength="16" placeholder="2026-12-10 23:59" aria-describedby="promoExpiryHelp"></label>
-<p id="promoExpiryHelp">Use YYYY-MM-DD HH:MM (24-hour time). For example, December 10 at 11:59 PM is <strong>2026-12-10 23:59</strong>. Leave blank for no expiration.</p>
+<label>Expiration <select id="promoExpiryMode"><option value="none">No expiration</option><option value="date">Choose a date</option></select></label>
+<fieldset id="promoExpiryDate" hidden style="border:1px solid #ddd;border-radius:8px;padding:12px;max-width:560px"><legend>Last day the codes can be used</legend>
+<label style="display:inline-block">Month <select id="promoExpiryMonth"><option value="">Month</option></select></label>
+<label style="display:inline-block">Day <select id="promoExpiryDay"><option value="">Day</option></select></label>
+<label style="display:inline-block">Year <select id="promoExpiryYear"><option value="">Year</option></select></label>
+</fieldset>
+<p id="promoExpiryHelp">No expiration: codes stay valid until used or disabled.</p>
 <label>Batch label / internal note <input id="promoLabel" maxlength="120" value=""></label>
 <button id="promoCreate" type="submit">Create Codes</button></form>
 <p id="promoAdminStatus" role="status" aria-live="polite"></p>
@@ -9449,9 +9454,9 @@ loadVendors();
 <script src="/store-displays/editable-builder.js"></script>
 <script src="/store-displays/memory-song-renderer.js"></script>
 <script src="/store-displays/wedding-classic-renderer.js"></script>
-<script src="/promo-download.js"></script>
+<script src="/promo-download.js?v=20261205-date"></script>
 <script src="/gift-cards.js"></script>
 <script src="/gift-card-admin.js"></script>
-<script src="/promo-admin.js"></script>
+<script src="/promo-admin.js?v=20261205-date"></script>
 </body>
 </html>

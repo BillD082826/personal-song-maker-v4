@@ -18,5 +18,15 @@
   if(date.getFullYear()!==y||date.getMonth()!==month-1||date.getDate()!==day||date.getHours()!==hour||date.getMinutes()!==minute)throw Error('Enter a valid expiration date and time.');
   return date.toISOString();
  }
- root.LyriBopPromoDownload={file,parseExpiry};
+ function selectedExpiry(mode,year,month,day){
+  if(mode==='none')return null;
+  if(mode!=='date'||![year,month,day].every(v=>/^\d+$/.test(String(v))))throw Error('Choose a month, day and year, or select No expiration.');
+  const y=Number(year),m=Number(month),d=Number(day);
+  if(y<2000||y>9999||m<1||m>12||d<1||d>31)throw Error('Choose a valid expiration date.');
+  const date=new Date(y,m-1,d,23,59,59,999);
+  if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d)throw Error('Choose a valid expiration date.');
+  if(+date<=Date.now())throw Error('Choose today or a future expiration date.');
+  return date.toISOString();
+ }
+ root.LyriBopPromoDownload={file,parseExpiry,selectedExpiry};
 })(globalThis);
