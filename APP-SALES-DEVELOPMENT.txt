@@ -1,0 +1,41 @@
+APPS BY BILL — DEVELOPMENT CHECKPOINT
+December 6, 2026 | NOT DEPLOYED; LIVE APP SALES CLOSED
+
+BASE AND SCOPE
+LyriBop v5-storefront base2c03539. Isolated checkout in work/lyribop-apps-release.
+Apps by Bill protected Admin page /admin/apps, linked from existing Admin sidebar.
+Overview, products/plans, subscriptions, payments/CSV, company-license metadata, release drafts, provider activity/review. No real records were loaded or changed.
+App tables all prefixed app_sales_; song orders, offer codes and marketing preferences remain separate.
+
+SANDBOX BACKEND
+Separate credential names APPS_PAYPAL_CLIENT_ID, APPS_PAYPAL_CLIENT_SECRET, APPS_PAYPAL_WEBHOOK_ID; APPS_PAYPAL_ENVIRONMENT defaults sandbox. Live mode explicitly rejected by this development adapter.
+APP_SALES_ENABLED defaults off. Database tables installed additively only when this flag is enabled and a pool exists. Admin read-only setup page can show disabled status without app tables.
+APPS_LICENSE_PRIVATE_KEY and APPS_LICENSE_KEY_ID remain server-side; no production key generated or installed. PMM must receive a pinned matching PUBLIC key through a trusted signed update, never from an untrusted activation response.
+PayPal plan IDs linked only after remote price/currency/regular-cycle validation:3750USDcentsmonthly or40000USDcentsyearly. No trial/setup fee. Existing subscribed plan mapping cannot silently change.
+Provider-only subscription creation uses stable idempotency key. Company pairing secret stored hashed on sales server. License retrieval requires bearer secret, never just company ID or return-page parameters.
+Webhook verification uses dedicated PayPal webhook ID and official sandbox verify endpoint. Re-read subscription and sale from PayPal. Activation event alone never grants a license. Exact completed amount/currency, matching current last payment and plausible paid-through date required. Uncertain periods/refunds/reversals need review.
+Duplicate notifications and payments are idempotent; transactional failure rolls back event claims for retry. Cancellation preserves paid-through/license records and requires admin authentication, trusted origin and explicit confirmation.
+Public checkout/return pages prepared, not linked from live price buttons. Returning from PayPal never claims payment success. Release form records draft metadata only; it neither uploads nor publishes files.
+
+MAC DEVELOPMENT
+Separate work/subscription-development/app. Signed company-bound license validation, SQLite persistence, expiry server gate, manager status/activation page, role-specific notices and built-in HTTPS provider client for --jitless compatibility.
+Pairing secret never returned to browser. Cached signed license survives network errors and cannot be overwritten by stale/invalid token. Controller registration starts one-minute renewal polling, only when explicitly wired in development.
+Installed build29 and canonical PMM source unchanged. No native launcher registration or trusted production key provisioned yet.
+
+VERIFICATION
+Backend new service/route/provider tests + existing admin/customer-origin and promo checks: latest run35tests,34pass,1existingoptionalSQLtestskip,0fail. Isolated app sales PostgreSQL tests executed (not skipped).
+PMM license/controller/provider tests19pass. Additional joint provider-to-Mac activation/expiry/renewal test passes with isolated PostgreSQL and SQLite, mocked PayPal. Built-in HTTPS provider module tests pass under --jitless.
+Admin demo browser desktop/narrow390px reviewed, no page overflow; tabs, tables and disabled write controls checked. Local demo3063 has clearly labelled fictional records only; no financial routes wired there.
+These tests do NOT prove real PayPal sandbox integration or actual Mac hardware networking.
+
+NEXT EXTERNAL SETUP / TEST
+1. Dedicated PayPal sandbox application credentials, regular monthly/yearly plans and webhook registration for /api/apps/paypal/webhook. Do not reuse or change LyriBop song credentials/webhook.
+2. Configure sandbox-only server signing key and matching pinned public key in an isolated PMM test build. Keep credentials out of chat/source/archive.
+3. Configure a suitable staging host or approved sandbox service and matching checkout return URLs. Current hostnames in development code point to existing LyriBop domains, where new APIs/pages are NOT deployed.
+4. End-to-end sandbox buyer approval/payment, verified webhook, app license delivery, renewal, cancellation, payment failure, duplicate/out-of-order events and reconnection tests.
+5. Resolve purchaser/company recovery, revoked pairing replacement, host transfer, refunds/reversals and administrator review/reconciliation workflow.
+6. Implement/test trusted-clock/offline policy, expiry account-security exceptions and native File-menu import/restore write restrictions before production enforcement.
+7. Add customer terms/support details and approved setup/training prices. Finalize download publication/delivery and sales reporting filters. No live checkout until all release checks pass.
+
+NO PUBLISHING / REAL MONEY
+No new PayPal product, subscription, webhook, secret or financial transaction created on an external account. No new Admin code pushed or deployed in this session. Existing public catalog/product pages from prior release remain live, marked preparing for launch.

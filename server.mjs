@@ -1,3 +1,4 @@
+import {installAppSalesRoutes} from './lib/app-sales/routes.mjs';
 import {MARKETING_CONSENT_SCHEMA,installMarketingResubscribe} from './lib/marketing-resubscribe.mjs';
 import {linkWorkerStatusPools} from './lib/worker-recovery.mjs';
 import {postingPoolOptions} from './lib/database-pool-safety.mjs';
@@ -258,6 +259,9 @@ app.use("/api/admin/ad-scheduler", schedulerRouter({
 }));
 app.use("/admin/ad-scheduler", schedulerPages({ requireAdmin, enabled: hostedSchedulerEnabled }));
 
+const appSalesLimiter=rateLimit({windowMs:60*1000,limit:120,standardHeaders:'draft-7',legacyHeaders:false});
+const appSales = installAppSalesRoutes(app,{pool,requireAdmin,adminOriginAllowed:ADMIN_ORIGINS.allows,customerOriginAllowed:CUSTOMER_ORIGINS.allows,limiter:appSalesLimiter});
+
 async function initializeDatabase() {
   if (!pool) {
     console.log("DATABASE_URL is not set; order database is disabled.");
@@ -289,6 +293,7 @@ async function initializeDatabase() {
 
   await pool.query(INCOME_TAX_SCHEMA);
   await pool.query(MARKETING_CONSENT_SCHEMA);
+  await appSales.install();
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS backup_history (
