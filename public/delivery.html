@@ -73,6 +73,13 @@ h1 {
   max-width: 1200px;
 }
 
+.songPresentation { display: flex; flex-direction: column; }
+.albumColumn, .songDetails { display: contents; }
+.albumCover { order: 0; }
+.songControls { order: 1; }
+#reviewSection { order: 2; min-width: 0; }
+.songLyrics { order: 3; min-width: 0; }
+.has-album-cover .albumColumn, .has-album-cover .songDetails { display: block; min-width: 0; }
 .has-album-cover .songPresentation {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -93,7 +100,8 @@ h1 {
 }
 
 @media (max-width: 800px) {
-  .has-album-cover .songPresentation { display: block; }
+  .has-album-cover .songPresentation { display: flex; }
+  .has-album-cover .albumColumn, .has-album-cover .songDetails { display: contents; }
   .albumCover { max-width: 520px; margin: 0 auto 28px; }
 }
 
@@ -403,26 +411,10 @@ h3 {
 </div>
 
 <div class="songPresentation">
+<div class="albumColumn">
 <figure id="albumCover" class="albumCover" hidden>
   <img id="albumCoverImage" alt="" width="1254" height="1254">
 </figure>
-<div class="songDetails">
-<h2 id="songTitle"></h2>
-<audio id="audioPlayer" controls></audio>
-<button id="downloadButton" type="button">⬇️ Download MP3</button>
-<button id="printLyricsButton" type="button" onclick="printLyriBopLyrics(document.getElementById('songTitle').textContent, document.getElementById('lyrics').textContent, {cover:'/api/delivery/'+encodeURIComponent(token)+'/cover',photo:'/api/delivery/'+encodeURIComponent(token)+'/cover-photo'})">🖨️ Print Lyrics</button>
-<h3>Lyrics</h3>
-<pre id="lyrics"></pre>
-</div>
-</div>
-
-<div id="extraSongArea" hidden style="margin-top:32px;padding-top:24px;border-top:2px solid #e5def2;">
-  <h2>🎵 Your Second LyriBop Song</h2>
-  <h2 id="extraSongTitle"></h2>
-  <audio id="extraAudioPlayer" controls></audio>
-  <button id="extraDownloadButton" type="button">⬇️ Download Second MP3</button>
-</div>
-
 <div id="reviewSection" hidden>
   <h3>⭐ Leave a Review</h3>
   <p class="reviewIntro">We hope you love your LyriBop song! We'd love to hear what you think.</p>
@@ -459,6 +451,29 @@ h3 {
     <strong>Thank you for sharing your LyriBop experience! 💜</strong>
   </div>
 </div>
+</div>
+<div class="songDetails">
+<div class="songControls">
+<h2 id="songTitle"></h2>
+<audio id="audioPlayer" controls></audio>
+<button id="downloadButton" type="button">⬇️ Download MP3</button>
+<button id="printLyricsButton" type="button" onclick="printLyriBopLyrics(document.getElementById('songTitle').textContent, document.getElementById('lyrics').textContent, {cover:'/api/delivery/'+encodeURIComponent(token)+'/cover',photo:'/api/delivery/'+encodeURIComponent(token)+'/cover-photo'})">🖨️ Print Lyrics</button>
+</div>
+<div class="songLyrics">
+<h3>Lyrics</h3>
+<pre id="lyrics"></pre>
+</div>
+</div>
+</div>
+
+<div id="extraSongArea" hidden style="margin-top:32px;padding-top:24px;border-top:2px solid #e5def2;">
+  <h2>🎵 Your Second LyriBop Song</h2>
+  <h2 id="extraSongTitle"></h2>
+  <audio id="extraAudioPlayer" controls></audio>
+  <button id="extraDownloadButton" type="button">⬇️ Download Second MP3</button>
+</div>
+
+
 </div>
 <div id="error"></div>
 </div>
