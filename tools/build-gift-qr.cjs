@@ -1,0 +1,6 @@
+// Bundle the QR encoder already installed for LyriBop; no external QR service receives voucher codes.
+const fs=require('node:fs'),path=require('node:path');const modules=[],ids=new Map();
+function add(file){file=require.resolve(file);if(ids.has(file))return ids.get(file);const id=modules.length;ids.set(file,id);modules.push('');const source=fs.readFileSync(file,'utf8').replace(/require\(['"]([^'"]+)['"]\)/g,(_,name)=>'require('+add(require.resolve(name,{paths:[path.dirname(file)]}))+')');modules[id]='function(module,exports,require){\n'+source+'\n}';return id;}
+const qr=add('qrcode/lib/core/qrcode.js'),svg=add('qrcode/lib/renderer/svg-tag.js');
+fs.writeFileSync('public/vendor/gift-qr.js','/* node-qrcode 1.5.4 and dijkstrajs; licenses: gift-qr-LICENSE.txt */\n(function(root){const modules=['+modules.join(',\n')+'];const cache={};function require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,require);return m.exports;}root.LyriBopQR={svg:text=>require('+svg+').render(require('+qr+').create(text,{errorCorrectionLevel:"M"}),{margin:4})};})(globalThis);\n');
+fs.writeFileSync('public/vendor/gift-qr-LICENSE.txt',fs.readFileSync(require.resolve('qrcode/license'),'utf8')+'\n\n'+fs.readFileSync(path.join(path.dirname(require.resolve('dijkstrajs')),'LICENSE.md'),'utf8'));

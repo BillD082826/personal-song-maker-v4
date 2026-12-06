@@ -1,7 +1,7 @@
 import {customerOriginPolicy} from '../lib/customer-origin.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PromoCodes,promoSchema,discountedCents,normalizeCode,registerPromoRoutes} from '../lib/promo-codes.mjs';
+import {PromoCodes,promoSchema,discountedCents,normalizeCode,generateCode,registerPromoRoutes} from '../lib/promo-codes.mjs';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 test('integer price calculation and strict unpredictable code format',()=>{
@@ -71,3 +71,8 @@ test('actual PayPal creation keeps normal pricing and sends only server-validate
  await call({localOrderId:'promo',previewToken:'private',promoCode:'code',price_amount:'0.01'});assert.equal(status,200);assert.equal(amount,'8.00');assert.equal(output.id,'provider');
  await call({localOrderId:'promo',previewToken:'private',promoCode:'code'},'https://lyribop.onrender.com');assert.equal(status,200);assert.equal(amount,'8.00');
 });
+
+ test('new short codes keep legacy hashes stable and accept readable grouping',()=>{
+ const seen=new Set();for(let i=0;i<2000;i++){const code=generateCode();assert.match(code,/^LB-(?:[2-9A-HJ-NP-Z]{4}-){2}[2-9A-HJ-NP-Z]{4}$/);assert.equal(normalizeCode(code.toLowerCase().replaceAll('-',' ')),code);seen.add(code);}assert.equal(seen.size,2000);
+ assert.equal(normalizeCode('LB-'+ 'A'.repeat(24)),'LB-'+ 'A'.repeat(24));
+ });
