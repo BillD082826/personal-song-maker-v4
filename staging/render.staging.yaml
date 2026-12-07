@@ -1,0 +1,44 @@
+# DRAFT ONLY. Review resource names, account, region and recurring charges first.
+# Use this path for a NEW Blueprint; never sync the root song render.yaml.
+services:
+  - type: web
+    name: apps-by-bill-staging-20261207
+    runtime: node
+    plan: 0.5c-512mb
+    region: virginia
+    branch: apps-by-bill-sales-development
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --prefix staging --ignore-scripts
+    startCommand: node staging/server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: APP_SALES_STAGING_ONLY
+        value: "true"
+      - key: APPS_PAYPAL_ENVIRONMENT
+        value: sandbox
+      - key: APPS_TRUST_PROXY_HOPS
+        value: "1"
+      - key: APPS_STAGING_ORIGIN
+        sync: false
+      - key: APPS_ADMIN_USER
+        sync: false
+      - key: APPS_ADMIN_PASSWORD
+        generateValue: true
+      - key: APPS_DATABASE_URL
+        fromDatabase:
+          name: apps-by-bill-staging-db-20261207
+          property: connectionString
+# Payment credentials and stable issuer key are deliberately absent at creation.
+# Configure them privately only after validating the dedicated staging resources.
+databases:
+  - name: apps-by-bill-staging-db-20261207
+    plan: 0.1c-256mb
+    region: virginia
+    databaseName: apps_by_bill_staging
+    user: apps_by_bill_staging
+    postgresMajorVersion: "17"
+    diskSizeGB: 1
+    storageAutoscalingEnabled: false
+    ipAllowList: []
