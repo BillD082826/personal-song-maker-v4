@@ -1,4 +1,4 @@
-import {createPrivateKey} from 'node:crypto';
+import {createPrivateKey,createHash} from 'node:crypto';
 export class StagingConfigError extends Error{}
 export function stagingConfig(env){
  const fail=message=>{throw new StagingConfigError(message);};
@@ -14,11 +14,10 @@ export function stagingConfig(env){
  let privateKey=env.APPS_LICENSE_PRIVATE_KEY;
  if(env.APPS_LICENSE_SEED){
   try{
-   if(privateKey||!/^[A-Za-z0-9+/]{43}=$/.test(env.APPS_LICENSE_SEED))throw Error();
-   const seed=Buffer.from(env.APPS_LICENSE_SEED,'base64');
-   if(seed.length!==32||seed.toString('base64')!==env.APPS_LICENSE_SEED)throw Error();
+   if(privateKey||typeof env.APPS_LICENSE_SEED!=='string'||!/^[A-Za-z0-9+/_=-]{32,256}$/.test(env.APPS_LICENSE_SEED))throw Error();
+   const seed=createHash('sha256').update('apps-by-bill-staging-ed25519-v1\0').update(env.APPS_LICENSE_SEED).digest();
    privateKey=createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),seed]),format:'der',type:'pkcs8'}).export({format:'pem',type:'pkcs8'});
-  }catch{fail('Use one host-generated 32-byte base64 staging issuer seed, or a private key, never both.');}
+  }catch{fail('Use one host-generated random staging signing secret of 32–256 characters, or a private key, never both.');}
  }
  if(privateKey||env.APPS_LICENSE_KEY_ID){
   try{if(!/^[A-Za-z0-9_-]{1,80}$/.test(env.APPS_LICENSE_KEY_ID||'')||createPrivateKey(privateKey).asymmetricKeyType!=='ed25519')throw Error();}catch{fail('Configure a matching Ed25519 staging issuer key and key ID, or leave both unset until provisioning.');}

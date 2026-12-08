@@ -25,5 +25,10 @@ test('host-managed staging seed derives one stable Ed25519 issuer without return
  assert.equal(first.serviceEnv.APPS_LICENSE_PRIVATE_KEY,second.serviceEnv.APPS_LICENSE_PRIVATE_KEY);
  const key=createPublicKey(first.serviceEnv.APPS_LICENSE_PRIVATE_KEY),message=Buffer.from('restart-fixture');
  assert.equal(verify(null,message,key,sign(null,message,second.serviceEnv.APPS_LICENSE_PRIVATE_KEY)),true);
- for(const change of [{APPS_LICENSE_SEED:'short'},{APPS_LICENSE_SEED:Buffer.alloc(31).toString('base64')},{APPS_LICENSE_PRIVATE_KEY:first.serviceEnv.APPS_LICENSE_PRIVATE_KEY},{APPS_LICENSE_KEY_ID:''}])assert.throws(()=>stagingConfig({...settings,...change}));
+ for(const change of [{APPS_LICENSE_SEED:'short'},{APPS_LICENSE_SEED:'with whitespace '.repeat(4)},{APPS_LICENSE_SEED:'a'.repeat(257)},{APPS_LICENSE_PRIVATE_KEY:first.serviceEnv.APPS_LICENSE_PRIVATE_KEY},{APPS_LICENSE_KEY_ID:''}])assert.throws(()=>stagingConfig({...settings,...change}));
+});
+
+test('Render-style generated secret encodings yield stable independent issuers without exposing secrets',()=>{
+ const values=[randomBytes(32).toString('hex'),randomBytes(32).toString('base64'),randomBytes(32).toString('base64url'),randomBytes(24).toString('hex').slice(0,32)];
+ const keys=values.map(value=>{const settings={...env,APPS_LICENSE_SEED:value,APPS_LICENSE_KEY_ID:'fixture'};const first=stagingConfig(settings).serviceEnv.APPS_LICENSE_PRIVATE_KEY;assert.equal(first,stagingConfig(settings).serviceEnv.APPS_LICENSE_PRIVATE_KEY);return createPublicKey(first).export({format:'pem',type:'spki'});});assert.equal(new Set(keys).size,values.length);
 });
