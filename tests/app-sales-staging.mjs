@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {generateKeyPairSync} from 'node:crypto';import {stagingConfig} from '../staging/config.mjs';import {createStagingApp} from '../staging/app.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {generateKeyPairSync,createPublicKey,sign,verify,randomBytes} from 'node:crypto';import {stagingConfig} from '../staging/config.mjs';import {createStagingApp} from '../staging/app.mjs';
 const env={APP_SALES_STAGING_ONLY:'true',APPS_STAGING_ORIGIN:'https://app-sales-staging.example.invalid',APPS_DATABASE_URL:'postgresql://fixture@localhost/app_staging',APPS_ADMIN_USER:'staging-test',APPS_ADMIN_PASSWORD:'fixture-password-not-for-real-use-12345'};
 test('staging configuration rejects live settings, song database fallback and weak authentication',()=>{assert.equal(stagingConfig(env).serviceEnv.APPS_PAYPAL_ENVIRONMENT,'sandbox');for(const change of [{APP_SALES_STAGING_ONLY:'false'},{DATABASE_URL:'postgresql://fixture@localhost/songs'},{APPS_PAYPAL_ENVIRONMENT:'live'},{APPS_STAGING_ORIGIN:'https://lyribop.com'},{APPS_DATABASE_URL:''},{APPS_ADMIN_PASSWORD:'short'},{APPS_CHECKOUT_ORIGIN:'https://untrusted.invalid'},{APPS_LICENSE_KEY_ID:'test',APPS_LICENSE_PRIVATE_KEY:'invalid'}])assert.throws(()=>stagingConfig({...env,...change}));});
 const modulePath=process.env.APP_SALES_PGLITE_MODULE;
@@ -8,7 +8,7 @@ test('file-backed staging persists pairing and release draft across database/ser
  const stop=async()=>{if(server){server.closeAllConnections();await new Promise(r=>server.close(r));server=null;}if(pg){await pg.close();pg=null;}};
  const authorization='Basic '+Buffer.from(env.APPS_ADMIN_USER+':'+env.APPS_ADMIN_PASSWORD).toString('base64');
  try{
-  let {result,base}=await start();assert.equal((await fetch(base+'/admin/apps')).status,401);assert.equal((await fetch(base+'/apps-admin.js')).status,401);const adminPage=await fetch(base+'/admin/apps',{headers:{authorization}});assert.equal(adminPage.status,200);assert.match(adminPage.headers.get('x-robots-tag'),/noindex/);assert.match(await adminPage.text(),/ISOLATED STAGING/);assert.equal((await fetch(base+'/api/orders')).status,404);assert.equal((await fetch(base+'/api/scheduler')).status,404);assert.equal((await fetch(base+'/health')).status,200);
+  let {result,base}=await start();assert.equal((await fetch(base+'/admin/apps')).status,401);assert.equal((await fetch(base+'/apps-admin.js')).status,401);const adminPage=await fetch(base+'/admin/apps',{headers:{authorization}});assert.equal(adminPage.status,200);assert.match(adminPage.headers.get('x-robots-tag'),/noindex/);assert.match(await adminPage.text(),/ISOLATED STAGING/);assert.equal((await fetch(base+'/api/admin/apps/issuer')).status,401);const publicIssuer=await(await fetch(base+'/api/admin/apps/issuer',{headers:{authorization}})).json();assert.equal(publicIssuer.keyId,'fixture');assert.match(publicIssuer.publicKey,/BEGIN PUBLIC KEY/);assert.deepEqual(Object.keys(publicIssuer).sort(),['environment','keyId','publicKey']);assert.equal((await fetch(base+'/api/orders')).status,404);assert.equal((await fetch(base+'/api/scheduler')).status,404);assert.equal((await fetch(base+'/health')).status,200);
   // The test uses dummy credentials; pairing never calls an external payment API.
   await result.sales.release({productId:'pmm',version:'0.1.0',build:31,url:'https://lyribop.com/downloads/pmm31.zip',sha256:'a'.repeat(64)});
   const pairResponse=await fetch(base+'/api/apps/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({companyId:'fictional-staging-company-123'})});assert.equal(pairResponse.status,201);pair=await pairResponse.json();
@@ -17,4 +17,13 @@ test('file-backed staging persists pairing and release draft across database/ser
 });
 test('HTTPS is required by default even if a client supplies a forwarded-protocol header',{skip:!modulePath},async()=>{
  const {PGlite}=await import(modulePath),pg=new PGlite();const query=async(sql,args)=>args?.length?pg.query(sql,args):(sql.includes(';')?(await pg.exec(sql)).at(-1):pg.query(sql));const {app}=await createStagingApp({pool:{query,connect:async()=>({query,release(){}})},env});const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));try{assert.equal((await fetch('http://127.0.0.1:'+server.address().port+'/admin/apps',{headers:{'X-Forwarded-Proto':'https'}})).status,426);}finally{server.closeAllConnections();await new Promise(r=>server.close(r));await pg.close();}
+});
+
+test('host-managed staging seed derives one stable Ed25519 issuer without returning the seed',()=>{
+ const seed=randomBytes(32).toString('base64'),settings={...env,APPS_LICENSE_SEED:seed,APPS_LICENSE_KEY_ID:'staging-test'};
+ const first=stagingConfig(settings),second=stagingConfig({...settings});
+ assert.equal(first.serviceEnv.APPS_LICENSE_PRIVATE_KEY,second.serviceEnv.APPS_LICENSE_PRIVATE_KEY);
+ const key=createPublicKey(first.serviceEnv.APPS_LICENSE_PRIVATE_KEY),message=Buffer.from('restart-fixture');
+ assert.equal(verify(null,message,key,sign(null,message,second.serviceEnv.APPS_LICENSE_PRIVATE_KEY)),true);
+ for(const change of [{APPS_LICENSE_SEED:'short'},{APPS_LICENSE_SEED:Buffer.alloc(31).toString('base64')},{APPS_LICENSE_PRIVATE_KEY:first.serviceEnv.APPS_LICENSE_PRIVATE_KEY},{APPS_LICENSE_KEY_ID:''}])assert.throws(()=>stagingConfig({...settings,...change}));
 });

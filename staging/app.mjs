@@ -1,6 +1,6 @@
 import express from 'express';
 import {rateLimit} from 'express-rate-limit';
-import {createHash,timingSafeEqual} from 'node:crypto';
+import {createHash,timingSafeEqual,createPublicKey} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {stagingConfig} from './config.mjs';
 import {installAppSalesRoutes} from '../lib/app-sales/routes.mjs';
@@ -16,6 +16,7 @@ export async function createStagingApp({pool,env,paypal,allowLocalHttp=false}){
  const requireAdmin=(q,r,next)=>{const header=q.get('authorization')||'';let supplied='';try{if(header.startsWith('Basic '))supplied=Buffer.from(header.slice(6),'base64').toString('utf8');}catch{}if(!timingSafeEqual(expected,digest(supplied)))return r.set('WWW-Authenticate','Basic realm="Apps by Bill staging", charset="UTF-8"').status(401).json({error:'Staging admin sign-in required.'});next();};
  app.use(['/admin/apps','/api/admin/apps','/apps-admin.js'],adminLimit);
  app.get('/apps-admin.js',requireAdmin,(_q,r)=>r.type('js').send(readFileSync(new URL('../public/apps-admin.js',import.meta.url),'utf8')));
+ app.get('/api/admin/apps/issuer',requireAdmin,(_q,r)=>{const key=config.serviceEnv.APPS_LICENSE_PRIVATE_KEY;r.json(key?{environment:'sandbox',keyId:config.serviceEnv.APPS_LICENSE_KEY_ID,publicKey:createPublicKey(key).export({type:'spki',format:'pem'})}:{environment:'sandbox',configured:false});});
  const limiter=rateLimit({windowMs:60000,limit:120,standardHeaders:'draft-7',legacyHeaders:false});
  const routes=installAppSalesRoutes(app,{pool,env:config.serviceEnv,paypal,requireAdmin,adminOriginAllowed:v=>v===config.origin,customerOriginAllowed:v=>v===config.origin,limiter,adminPageTransform:html=>html.replace('<main>','<main><div class="notice"><strong>ISOLATED STAGING — PayPal sandbox only. No live song orders, app charges or posting jobs are served here.</strong></div>')});
  await routes.install();

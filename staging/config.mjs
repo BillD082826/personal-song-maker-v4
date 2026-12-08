@@ -11,9 +11,18 @@ export function stagingConfig(env){
  let database;try{database=new URL(env.APPS_DATABASE_URL);}catch{}
  if(!database||!['postgres:','postgresql:'].includes(database.protocol)||!database.hostname||database.pathname.length<2)fail('Set the separate staging PostgreSQL connection in APPS_DATABASE_URL.');
  if(typeof env.APPS_ADMIN_USER!=='string'||!/^[A-Za-z0-9._-]{3,80}$/.test(env.APPS_ADMIN_USER)||typeof env.APPS_ADMIN_PASSWORD!=='string'||env.APPS_ADMIN_PASSWORD.length<24||env.APPS_ADMIN_PASSWORD.length>256||/[\r\n]/.test(env.APPS_ADMIN_PASSWORD))fail('Set a staging admin name and a unique password of at least 24 characters in host secret settings.');
- if(env.APPS_LICENSE_PRIVATE_KEY||env.APPS_LICENSE_KEY_ID){
-  try{if(!/^[A-Za-z0-9_-]{1,80}$/.test(env.APPS_LICENSE_KEY_ID||'')||createPrivateKey(env.APPS_LICENSE_PRIVATE_KEY).asymmetricKeyType!=='ed25519')throw Error();}catch{fail('Configure a matching Ed25519 staging issuer key and key ID, or leave both unset until provisioning.');}
+ let privateKey=env.APPS_LICENSE_PRIVATE_KEY;
+ if(env.APPS_LICENSE_SEED){
+  try{
+   if(privateKey||!/^[A-Za-z0-9+/]{43}=$/.test(env.APPS_LICENSE_SEED))throw Error();
+   const seed=Buffer.from(env.APPS_LICENSE_SEED,'base64');
+   if(seed.length!==32||seed.toString('base64')!==env.APPS_LICENSE_SEED)throw Error();
+   privateKey=createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),seed]),format:'der',type:'pkcs8'}).export({format:'pem',type:'pkcs8'});
+  }catch{fail('Use one host-generated 32-byte base64 staging issuer seed, or a private key, never both.');}
+ }
+ if(privateKey||env.APPS_LICENSE_KEY_ID){
+  try{if(!/^[A-Za-z0-9_-]{1,80}$/.test(env.APPS_LICENSE_KEY_ID||'')||createPrivateKey(privateKey).asymmetricKeyType!=='ed25519')throw Error();}catch{fail('Configure a matching Ed25519 staging issuer key and key ID, or leave both unset until provisioning.');}
  }
  if(env.APPS_TRUST_PROXY_HOPS&&!['0','1'].includes(env.APPS_TRUST_PROXY_HOPS))fail('Use zero proxy hops locally or one only behind the managed HTTPS proxy.');
- return {origin:origin.origin,databaseUrl:env.APPS_DATABASE_URL,adminUser:env.APPS_ADMIN_USER,adminPassword:env.APPS_ADMIN_PASSWORD,serviceEnv:{...env,APP_SALES_ENABLED:'true',APPS_PAYPAL_ENVIRONMENT:'sandbox',APPS_CHECKOUT_ORIGIN:origin.origin}};
+ return {origin:origin.origin,databaseUrl:env.APPS_DATABASE_URL,adminUser:env.APPS_ADMIN_USER,adminPassword:env.APPS_ADMIN_PASSWORD,serviceEnv:{...env,APPS_LICENSE_PRIVATE_KEY:privateKey,APP_SALES_ENABLED:'true',APPS_PAYPAL_ENVIRONMENT:'sandbox',APPS_CHECKOUT_ORIGIN:origin.origin}};
 }
