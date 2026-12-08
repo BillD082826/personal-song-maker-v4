@@ -1,3 +1,4 @@
+import {REVIEW_PERMISSION_SCHEMA,installReviewPermission} from './lib/review-publication-permission.mjs';
 import {MARKETING_CONSENT_SCHEMA,installMarketingResubscribe} from './lib/marketing-resubscribe.mjs';
 import {linkWorkerStatusPools} from './lib/worker-recovery.mjs';
 import {postingPoolOptions} from './lib/database-pool-safety.mjs';
@@ -373,6 +374,7 @@ async function initializeDatabase() {
   `);
 
   await pool.query('ALTER TABLE reviews ADD COLUMN IF NOT EXISTS publication_consent_at TIMESTAMPTZ');
+  await pool.query(REVIEW_PERMISSION_SCHEMA);
 
   await pool.query(`
     INSERT INTO store_settings (setting_key, setting_value)
@@ -4166,6 +4168,8 @@ app.patch("/api/admin/store-settings", requireAdmin, async (req, res) => {
   }
 });
 
+installReviewPermission(app,{pool,requireAdmin,originAllowed:ADMIN_ORIGINS.allows});
+
 app.get("/api/admin/reviews", requireAdmin, async (_req, res) => {
   try {
     if (!pool) {
@@ -4180,6 +4184,8 @@ app.get("/api/admin/reviews", requireAdmin, async (_req, res) => {
         reviews.review_text,
         reviews.display_name,
         reviews.approved,
+        reviews.publication_consent_at,
+        (SELECT e.note FROM review_publication_permission_events e WHERE e.review_id=reviews.id ORDER BY e.id DESC LIMIT 1) AS permission_note,
         reviews.created_at,
         orders.customer_name,
         orders.song_title

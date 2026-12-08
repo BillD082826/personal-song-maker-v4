@@ -6464,7 +6464,7 @@ function createReviewElement(review) {
   title.style.color = "#123a63";
 
   const status = document.createElement("span");
-  status.textContent = review.approved ? "Approved" : "Awaiting Approval";
+  status.textContent = review.approved ? (review.publication_consent_at ? "Approved · Public permission recorded" : "Approved · Customer permission needed") : "Awaiting Admin approval";
   status.style.fontWeight = "700";
   status.style.padding = "3px 8px";
   status.style.borderRadius = "999px";
@@ -6559,6 +6559,18 @@ function createReviewElement(review) {
   deleteButton.textContent = "Delete Review";
   deleteButton.addEventListener("click", () => deleteReview(review.id));
 
+  const permission = document.createElement('div');
+  permission.style.cssText = 'margin:10px 0;padding:10px;background:#f5f1ff;border-radius:8px;overflow-wrap:anywhere';
+  permission.textContent = review.publication_consent_at
+    ? 'Public-display permission recorded: ' + new Date(review.publication_consent_at).toLocaleString() + (review.permission_note ? '. ' + review.permission_note : '. Customer submitted permission with the review.')
+    : 'This review stays private until customer permission is recorded, even if you approve it.';
+  body.appendChild(permission);
+  if (!review.publication_consent_at) {
+    const permissionButton = document.createElement('button');
+    permissionButton.type = 'button'; permissionButton.textContent = 'Record customer permission';
+    permissionButton.addEventListener('click', () => recordCustomerReviewPermission(review));
+    buttons.appendChild(permissionButton);
+  }
   buttons.appendChild(approveButton);
   buttons.appendChild(deleteButton);
 
@@ -8792,6 +8804,18 @@ async function updateVendorActive(id, active) {
     console.error(error);
     alert(error.message || "Could not update vendor.");
   }
+}
+
+async function recordCustomerReviewPermission(review) {
+  const note = prompt('When and how did this customer agree to public display of their review, rating, and display name? Example: Email received December 8. Record their actual permission; do not guess.');
+  if (note === null) return;
+  if (note.trim().length < 10 || note.trim().length > 1000) { alert('Please enter 10–1000 characters explaining when and how permission was given.'); return; }
+  if (!confirm('I confirm this customer gave permission to display this review, rating, and name publicly. ' + (review.approved ? 'This already-approved review may appear on the homepage after saving.' : 'Admin approval will still be required.') + '\n\n' + note.trim())) return;
+  try {
+    const response = await fetch('/api/admin/reviews/' + encodeURIComponent(review.id) + '/permission', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:true,note:note.trim()})});
+    const result = await response.json(); if (!response.ok) throw Error(result.error || 'Could not record permission.');
+    await loadReviews();
+  } catch(error) { alert(error.message); }
 }
 
 async function loadReviews() {
