@@ -81,16 +81,19 @@ test('customer guidance updates on typing and never truncates or blocks a detail
   const story = {value:'word '.repeat(301),addEventListener:(event,callback)=>events.set(event,callback)};
   const message = {value:'',addEventListener(){}};
   const status = {textContent:'',style:{}};
+  const messageStatus = {textContent:'',style:{}};
   const ctx = vm.createContext({document:{
-    getElementById: id => ({story,message,storyWordGuidance:status})[id],
+    getElementById: id => ({story,message,storyWordGuidance:status,messageWordGuidance:messageStatus})[id],
     querySelector:()=>null, addEventListener() {}
   },window:{addEventListener() {}},setTimeout});
   vm.runInContext(fs.readFileSync(new URL('../public/story-guidance.js', import.meta.url),'utf8'),ctx);
   assert.match(status.textContent,/301 words/);
+  assert.equal(messageStatus.textContent,status.textContent);
   assert.match(status.textContent,/every detail may not be sung/);
   assert.equal(story.value,'word '.repeat(301));
   story.value='One short memory';
   events.get('input')();
   assert.match(status.textContent,/3 words/);
+  assert.equal(messageStatus.textContent,status.textContent);
   assert.equal(status.style.fontWeight,'');
 });

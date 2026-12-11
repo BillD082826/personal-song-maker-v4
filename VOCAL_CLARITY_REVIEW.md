@@ -4,7 +4,7 @@ Prepared in the isolated `codex/vocal-clarity-review` branch from last verified 
 
 ## Customer form
 
-One live combined word count for the story and special message. Above 300 words, a stronger advisory asks for the most important names, memories and message, and explains that every detail may not be sung. The existing 4,000-character story and 1,000-character message limits remain; this change does not truncate input or introduce a hard word limit. Both inputs reference the accessible guidance.
+A live combined word count appears beside both the story and special message, including when the guided form places them on separate steps. Above 300 words, a stronger advisory asks for the most important names, memories and message, and explains that every detail may not be sung. The existing 4,000-character story and 1,000-character message limits remain; this change does not truncate input or introduce a hard word limit. Both inputs reference the accessible guidance.
 
 ## New lyrics
 
