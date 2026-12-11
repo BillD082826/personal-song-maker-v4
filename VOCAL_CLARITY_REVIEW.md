@@ -35,3 +35,10 @@ Eight focused tests pass, including centralized v2.5 routing and non-truncating 
 - Removed silent 4,100-character prompt truncation. Oversized prompts stop with a clear error instead of silently dropping customer lyrics or instructions. Clear-vocal guidance is added without rewriting saved lyrics.
 - Live Render commit and remote branch were both verified at `aa7bb92` before integration. Deployment authorized by Bill. Live account model-list check returned missing `models_read` permission; no key permissions were changed. A successful paid generation and listening comparison are still pending.
 - Daily project tracking and other scheduled tasks are unchanged.
+
+
+## Admin and customer defaults — follow-up requested by Bill
+
+New Admin songs now default to 150 seconds, Any vocal, Warm and expressive, Medium tempo, and No duet, matching the public website. Admin retains optional 90/120-second choices and its preview/approval/version tools. Existing saved orders and preview settings are preserved; the legacy preview restoration fallback remains 90 seconds rather than relabeling old previews. The same guidance script now binds to both customer and Admin story/message fields, with the same 300-word advisory. The generation model and duration rules were already centralized.
+
+Backend deployment `a9b58a7` and storefront `f4a8c11` were verified live before this follow-up. Live read-only order check returned 442 words / 150 seconds with `music_v2_5`. The Admin warning was tested and canceled; saved versions stayed at two. Public storefront typing tests verified 301-word warning, clearing at 3 words, and combined 5-word count across the two steps. No order was submitted or audio generated.

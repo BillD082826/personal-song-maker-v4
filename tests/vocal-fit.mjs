@@ -76,14 +76,15 @@ test('Admin cancellation or unavailable review returns false before generation',
   assert.equal(await ctx.confirmSavedVocalFit('order-1'), false);
 });
 
-test('customer guidance updates on typing and never truncates or blocks a detailed story', () => {
+test('customer and Admin guidance both update without truncating or blocking a detailed story', () => {
+  for (const mode of ['customer', 'admin']) {
   const events = new Map();
   const story = {value:'word '.repeat(301),addEventListener:(event,callback)=>events.set(event,callback)};
   const message = {value:'',addEventListener(){}};
   const status = {textContent:'',style:{}};
   const messageStatus = {textContent:'',style:{}};
   const ctx = vm.createContext({document:{
-    getElementById: id => ({story,message,storyWordGuidance:status,messageWordGuidance:messageStatus})[id],
+    getElementById: id => ({[mode === 'admin' ? 'adminStory' : 'story']:story,[mode === 'admin' ? 'adminMessage' : 'message']:message,storyWordGuidance:status,messageWordGuidance:messageStatus})[id],
     querySelector:()=>null, addEventListener() {}
   },window:{addEventListener() {}},setTimeout});
   vm.runInContext(fs.readFileSync(new URL('../public/story-guidance.js', import.meta.url),'utf8'),ctx);
@@ -96,4 +97,5 @@ test('customer guidance updates on typing and never truncates or blocks a detail
   assert.match(status.textContent,/3 words/);
   assert.equal(messageStatus.textContent,status.textContent);
   assert.equal(status.style.fontWeight,'');
+  }
 });

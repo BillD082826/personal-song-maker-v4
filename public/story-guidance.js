@@ -1,7 +1,7 @@
 // Advisory only: keep all customer input and existing character limits intact.
 (() => {
-  const story = document.getElementById('story');
-  const message = document.getElementById('message');
+  const story = document.getElementById('story') || document.getElementById('adminStory');
+  const message = document.getElementById('message') || document.getElementById('adminMessage');
   const statuses = ['storyWordGuidance', 'messageWordGuidance'].map(id => document.getElementById(id)).filter(Boolean);
   if (!story || !message || !statuses.length) return;
   const count = value => (value.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || []).length;
@@ -19,7 +19,7 @@
   }
   story.addEventListener('input', refresh);
   message.addEventListener('input', refresh);
-  document.getElementById('orderForm')?.addEventListener('reset', () => setTimeout(refresh, 0));
+  (document.getElementById('orderForm') || document.getElementById('adminCreateSongForm'))?.addEventListener('reset', () => setTimeout(refresh, 0));
   window.addEventListener('pageshow', refresh);
   // Checkout restoration can fill the fields without dispatching input events.
   document.querySelector('.progress')?.addEventListener('click', refresh);
