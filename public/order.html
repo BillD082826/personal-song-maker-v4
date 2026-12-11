@@ -210,13 +210,14 @@ body{background:#faf8ff}.wrap{width:min(680px,calc(100% - 40px))}.wrap>div:first
 
         <div class="full">
           <label for="story">Tell us their story *</label>
-          <textarea id="story" maxlength="4000" required></textarea>
+          <textarea id="story" maxlength="4000" aria-describedby="storyWordGuidance" required></textarea>
           <div class="note">Tip: Specific names, memories and little details make the song more personal.</div>
         </div>
 
         <div class="full">
           <label for="message">Special message to include (optional)</label>
-          <textarea id="message" maxlength="1000"></textarea>
+          <textarea id="message" maxlength="1000" aria-describedby="storyWordGuidance"></textarea>
+          <div id="storyWordGuidance" class="note" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
       </div>
 
@@ -1353,4 +1354,5 @@ if (referralFromLink) {
 <script src="/offer-code-format.js?v=20261205-qr"></script>
 <script src="/promo-checkout.js?v=20261205-qr"></script>
 <script src="/bop-host.js"></script>
+<script src="/story-guidance.js" defer></script>
 </body></html>

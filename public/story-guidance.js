@@ -1,0 +1,25 @@
+// Advisory only: keep all customer input and existing character limits intact.
+(() => {
+  const story = document.getElementById('story');
+  const message = document.getElementById('message');
+  const status = document.getElementById('storyWordGuidance');
+  if (!story || !message || !status) return;
+  const count = value => (value.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || []).length;
+  function refresh() {
+    const words = count(story.value) + count(message.value);
+    const detailed = words > 300;
+    status.textContent = `${words} words across your story and special message. ` + (detailed
+      ? 'You have shared a detailed story. Focus on the names, memories, and message that matter most. We will shape your story into lyrics that fit your song; every detail may not be sung.'
+      : 'Focus on the names, memories, and message that matter most. We will shape your story into lyrics that fit your song.');
+    status.style.color = detailed ? '#754500' : '';
+    status.style.fontWeight = detailed ? '600' : '';
+  }
+  story.addEventListener('input', refresh);
+  message.addEventListener('input', refresh);
+  document.getElementById('orderForm')?.addEventListener('reset', () => setTimeout(refresh, 0));
+  window.addEventListener('pageshow', refresh);
+  // Checkout restoration can fill the fields without dispatching input events.
+  document.querySelector('.progress')?.addEventListener('click', refresh);
+  document.addEventListener('click', event => { if (event.target.closest('[data-next], [data-prev], .wizard-back')) refresh(); });
+  refresh();
+})();

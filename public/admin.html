@@ -4263,6 +4263,8 @@ document.getElementById("adminRetryPreviewButton").addEventListener("click", asy
     instruments: selectedInstruments.join(", ")
   };
 
+  if (!await confirmSavedVocalFit(adminPreviewOrderId)) return;
+
   button.disabled = true;
   approveButton.disabled = true;
   button.textContent = "Creating Another Preview...";
@@ -5291,6 +5293,7 @@ async function viewSongVersions(orderId) {
           "🎵 Generate Version " + version.version_number + " Audio";
 
         generateButton.onclick = async () => {
+          if (!await confirmSavedVocalFit(orderId, version.version_number)) return;
 
           generateButton.disabled = true;
 
@@ -5406,7 +5409,8 @@ async function createSong(orderId) {
         vocalStyle: order.vocal_style || "Warm and expressive",
         tempo: order.tempo || "Medium",
         duet: order.duet || "No duet",
-        instruments: order.instruments || "No preference"
+        instruments: order.instruments || "No preference",
+        songLength: Number(order.song_length) || 90
       })
     });
 
@@ -5447,7 +5451,22 @@ async function createSong(orderId) {
 }
 
 
+// This GET is a read-only warning; cancellation happens before a generation POST.
+async function confirmSavedVocalFit(orderId, versionNumber) {
+  const query = versionNumber == null ? '' : '?version=' + encodeURIComponent(versionNumber);
+  try {
+    const response = await fetch('/api/admin/orders/' + encodeURIComponent(orderId) + '/vocal-fit' + query, {cache: 'no-store'});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not review lyric length.');
+    return !result.warning || window.confirm(result.warning + '\n\nContinue generating audio with these lyrics?');
+  } catch (error) {
+    alert(error.message || 'Could not review lyric length. No new audio was requested.');
+    return false;
+  }
+}
+
 async function generateMusic(orderId) {
+  if (!await confirmSavedVocalFit(orderId)) return;
   const button = document.querySelector(`button[onclick="generateMusic('${orderId}')"]`);
 
   if (button) {
@@ -5518,6 +5537,8 @@ async function tryDifferentMusic(orderId) {
     if (!order) {
       throw new Error("Order not found.");
     }
+
+    if (!await confirmSavedVocalFit(orderId)) return;
 
     const numberedStyles = styles
       .map((style, index) => `${index + 1}. ${style}`)

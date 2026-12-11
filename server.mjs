@@ -1,3 +1,4 @@
+import {lyricLengthInstruction,checkNewLyrics,installVocalFitReview} from './lib/vocal-fit.mjs';
 import {REVIEW_PERMISSION_SCHEMA,installReviewPermission} from './lib/review-publication-permission.mjs';
 import {MARKETING_CONSENT_SCHEMA,installMarketingResubscribe} from './lib/marketing-resubscribe.mjs';
 import {linkWorkerStatusPools} from './lib/worker-recovery.mjs';
@@ -831,6 +832,8 @@ app.post("/api/paypal/capture-order/:paypalOrderId", paymentLimiter, async (req,
   }
 });
 
+installVocalFitReview(app, {pool, requireAdmin});
+
 app.post("/api/song", requireAdmin, adminLimiter, async (req, res) => {
   try {
     const selectedSongLanguage = req.body?.orderId ? await savedSongLanguage(pool,req.body.orderId) : songLanguage(req.body?.songLanguage);
@@ -844,7 +847,14 @@ app.post("/api/song", requireAdmin, adminLimiter, async (req, res) => {
       return res.status(400).json({ error: "Please complete all required fields." });
     }
 
-    const prompt = `${lyricsLanguageInstruction(selectedSongLanguage)}\n\nWrite a complete, original personalized song.\n\nPerson: ${person}\nOccasion: ${occasion}\nStory / memories: ${story}\nMusic era / style: ${music}\nMood: ${mood}\nLead vocal preference: ${vocalGender || "Any"}\nVocal style: ${vocalStyle || "Warm and expressive"}\nTempo: ${tempo || "Medium"}\nDuet preference: ${duet || "No duet"}\nInstrument preferences: ${instruments || "No preference"}\nSpecial message: ${message || "None"}\nNames / people to mention: ${mentions || "None"}\n\nRequirements:\n- Write an original song inspired by the requested style, without copying existing lyrics or imitating any artist, living or deceased. Do not include names of artists, songwriters, labels or publishers, or titles of existing songs or albums; describe genre, mood and instruments instead.\n- Include a memorable song title on the first line.\n- Use clear section headings such as [Verse 1], [Chorus], [Verse 2], and [Bridge] when appropriate.\n- Make the personal details feel natural and memorable.\n- Introduce the recipient by name and a distinctive personal detail in the opening verse. If a special message was supplied, incorporate its core meaning into the opening verse or first chorus, within the opening 45 seconds of singing. Keep it natural and preserve any short quoted dedication when possible.\n- If a duet is requested, write natural alternating or shared vocal parts where appropriate.\n- Match the lyrical rhythm and energy to the requested tempo.\n- Return only the song, with the title on the first line followed by clear section headings.`;
+    let lyricSeconds = Number(req.body.songLength) || 90;
+    if (orderId) {
+      const durationResult = await pool.query('SELECT song_length FROM orders WHERE id = $1', [orderId]);
+      if (!durationResult.rows.length) return res.status(404).json({ error: 'Order not found.' });
+      lyricSeconds = Number(durationResult.rows[0].song_length) || 90;
+    }
+
+    const prompt = `${lyricsLanguageInstruction(selectedSongLanguage)}\n\n${lyricLengthInstruction(lyricSeconds)}\n\nWrite a complete, original personalized song.\n\nPerson: ${person}\nOccasion: ${occasion}\nStory / memories: ${story}\nMusic era / style: ${music}\nMood: ${mood}\nLead vocal preference: ${vocalGender || "Any"}\nVocal style: ${vocalStyle || "Warm and expressive"}\nTempo: ${tempo || "Medium"}\nDuet preference: ${duet || "No duet"}\nInstrument preferences: ${instruments || "No preference"}\nSpecial message: ${message || "None"}\nNames / people to mention: ${mentions || "None"}\n\nRequirements:\n- Write an original song inspired by the requested style, without copying existing lyrics or imitating any artist, living or deceased. Do not include names of artists, songwriters, labels or publishers, or titles of existing songs or albums; describe genre, mood and instruments instead.\n- Include a memorable song title on the first line.\n- Use clear section headings such as [Verse 1], [Chorus], [Verse 2], and [Bridge] when appropriate.\n- Make the personal details feel natural and memorable.\n- Introduce the recipient by name and a distinctive personal detail in the opening verse. If a special message was supplied, incorporate its core meaning into the opening verse or first chorus, within the opening 45 seconds of singing. Keep it natural and preserve any short quoted dedication when possible.\n- If a duet is requested, write natural alternating or shared vocal parts where appropriate.\n- Match the lyrical rhythm and energy to the requested tempo.\n- Return only the song, with the title on the first line followed by clear section headings.`;
 
     const response = await openai.responses.create({ model: "gpt-5.6-luna", input: prompt });
 
@@ -881,6 +891,7 @@ app.post("/api/song", requireAdmin, adminLimiter, async (req, res) => {
     }
 
     const song = response.output_text;
+    checkNewLyrics(song, lyricSeconds);
     const firstLine = (song || "").split(/\r?\n/).map(s => s.trim()).find(Boolean) || "Personal Song";
     const title = firstLine.replace(/^#{1,6}\s*/, "").replace(/^\*+|\*+$/g, "").replace(/^(?:title|t[ií]tulo)\s*:\s*/i, "").trim() || "Personal Song";
     res.json({ title, song });
@@ -4347,7 +4358,7 @@ app.post("/api/admin/create-song", requireAdmin, async (req, res) => {
       ]
     );
 
-    const prompt = `${lyricsLanguageInstruction(selectedSongLanguage)}\n\nWrite a complete, original personalized song.
+    const prompt = `${lyricsLanguageInstruction(selectedSongLanguage)}\n\n${lyricLengthInstruction(selectedSongLength)}\n\nWrite a complete, original personalized song.
 
 Person: ${person}
 
@@ -4422,6 +4433,7 @@ Requirements:
     }
 
     const lyrics = lyricsResponse.output_text;
+    checkNewLyrics(lyrics, selectedSongLength);
 
     if (!lyrics?.trim()) {
       throw new Error("Lyrics generation returned no song.");
@@ -5944,7 +5956,7 @@ app.post("/api/order/preview/:token/generate", previewLimiter, async (req, res) 
     let songTitle = order.song_title;
 
     if (!lyrics) {
-      const prompt = `${lyricsLanguageInstruction(selectedSongLanguage)}\n\nWrite a complete, original personalized song.
+      const prompt = `${lyricsLanguageInstruction(selectedSongLanguage)}\n\n${lyricLengthInstruction(order.song_length || 90)}\n\nWrite a complete, original personalized song.
 
 Person: ${order.person}
 Occasion: ${order.occasion}
@@ -6004,6 +6016,7 @@ Requirements:
       }
 
       lyrics = response.output_text;
+      checkNewLyrics(lyrics, order.song_length || 90);
 
       if (!lyrics?.trim()) {
         throw new Error("Lyrics generation returned no song.");
