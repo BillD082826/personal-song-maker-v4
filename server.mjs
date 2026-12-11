@@ -1,3 +1,4 @@
+import {ELEVENLABS_MUSIC_MODEL,checkedMusicPrompt} from './lib/elevenlabs-music.mjs';
 import {lyricLengthInstruction,checkNewLyrics,installVocalFitReview} from './lib/vocal-fit.mjs';
 import {REVIEW_PERMISSION_SCHEMA,installReviewPermission} from './lib/review-publication-permission.mjs';
 import {MARKETING_CONSENT_SCHEMA,installMarketingResubscribe} from './lib/marketing-resubscribe.mjs';
@@ -832,7 +833,7 @@ app.post("/api/paypal/capture-order/:paypalOrderId", paymentLimiter, async (req,
   }
 });
 
-installVocalFitReview(app, {pool, requireAdmin});
+installVocalFitReview(app, {pool, requireAdmin, musicModel: ELEVENLABS_MUSIC_MODEL});
 
 app.post("/api/song", requireAdmin, adminLimiter, async (req, res) => {
   try {
@@ -911,7 +912,7 @@ app.post("/api/music", requireAdmin, adminLimiter, async (req, res) => {
     const elevenResponse = await fetch("https://api.elevenlabs.io/v1/music?output_format=mp3_48000_192", {
       method: "POST",
       headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: (musicLanguageInstruction(selectedSongLanguage)+"\n\n"+musicPrompt).slice(0, 4100), music_length_ms: safeLength, model_id: "music_v2", force_instrumental: false })
+      body: JSON.stringify({ prompt: checkedMusicPrompt(musicLanguageInstruction(selectedSongLanguage), musicPrompt), music_length_ms: safeLength, model_id: ELEVENLABS_MUSIC_MODEL, force_instrumental: false })
     });
     if (!elevenResponse.ok) {
       console.error("ElevenLabs error:", elevenResponse.status);
@@ -4504,9 +4505,9 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          prompt: (musicLanguageInstruction(selectedSongLanguage)+"\n\n"+musicPrompt).slice(0, 4100),
+          prompt: checkedMusicPrompt(musicLanguageInstruction(selectedSongLanguage), musicPrompt),
           music_length_ms: musicLengthMs,
-          model_id: "music_v2",
+          model_id: ELEVENLABS_MUSIC_MODEL,
           force_instrumental: false,
           store_for_inpainting: true
         })
@@ -4555,7 +4556,7 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           orderId,
           "original_music",
           "ElevenLabs",
-          "music_v2",
+          ELEVENLABS_MUSIC_MODEL,
           1,
           selectedSongLength,
           elevenLabsRatePerMinute,
@@ -4723,9 +4724,9 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          prompt: (musicLanguageInstruction(selectedSongLanguage)+"\n\n"+musicPrompt).slice(0, 4100),
+          prompt: checkedMusicPrompt(musicLanguageInstruction(selectedSongLanguage), musicPrompt),
           music_length_ms: (order.song_length || 90) * 1000,
-          model_id: "music_v2",
+          model_id: ELEVENLABS_MUSIC_MODEL,
           force_instrumental: false,
           store_for_inpainting: true
         })
@@ -4777,7 +4778,7 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           order.id,
           "alternate_music",
           "ElevenLabs",
-          "music_v2",
+          ELEVENLABS_MUSIC_MODEL,
           version.version_number,
           durationSeconds,
           ratePerMinute,
@@ -5319,6 +5320,7 @@ app.post("/api/admin/orders/:id/versions/:versionNumber/music", requireAdmin, as
 
     const positiveStyles = [
       musicLanguageInstruction(selectedSongLanguage),
+      "clear intelligible lead vocals, natural pronunciation and breathing space",
       order.style,
       order.mood,
       order.vocal_gender,
@@ -5428,7 +5430,7 @@ app.post("/api/admin/orders/:id/versions/:versionNumber/music", requireAdmin, as
         },
         body: JSON.stringify({
           composition_plan: compositionPlan,
-          model_id: "music_v2",
+          model_id: ELEVENLABS_MUSIC_MODEL,
           store_for_inpainting: true
         })
       }
@@ -5472,7 +5474,7 @@ app.post("/api/admin/orders/:id/versions/:versionNumber/music", requireAdmin, as
           order.id,
           "revision_music",
           "ElevenLabs",
-          "music_v2",
+          ELEVENLABS_MUSIC_MODEL,
           versionNumber,
           revisionDurationSeconds,
           revisionRatePerMinute,
@@ -5610,9 +5612,9 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          prompt: (musicLanguageInstruction(selectedSongLanguage)+"\n\n"+musicPrompt).slice(0, 4100),
+          prompt: checkedMusicPrompt(musicLanguageInstruction(selectedSongLanguage), musicPrompt),
           music_length_ms: (order.song_length || 90) * 1000,
-          model_id: "music_v2",
+          model_id: ELEVENLABS_MUSIC_MODEL,
           force_instrumental: false,
           store_for_inpainting: true
         })
@@ -5665,7 +5667,7 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           order.id,
           "alternate_music",
           "ElevenLabs",
-          "music_v2",
+          ELEVENLABS_MUSIC_MODEL,
           version.version_number,
           alternateDurationSeconds,
           alternateRatePerMinute,
@@ -5814,9 +5816,9 @@ Create original music. Do not imitate any recording artist, living or deceased, 
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        prompt: (musicLanguageInstruction(selectedSongLanguage)+"\n\n"+musicPrompt).slice(0, 4100),
+        prompt: checkedMusicPrompt(musicLanguageInstruction(selectedSongLanguage), musicPrompt),
         music_length_ms: (order.song_length || 90) * 1000,
-        model_id: "music_v2",
+        model_id: ELEVENLABS_MUSIC_MODEL,
         force_instrumental: false,
         store_for_inpainting: true
       })
@@ -5856,7 +5858,7 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           order.id,
           "original_music",
           "ElevenLabs",
-          "music_v2",
+          ELEVENLABS_MUSIC_MODEL,
           1,
           adminMusicDurationSeconds,
           adminMusicRatePerMinute,
@@ -6084,9 +6086,9 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          prompt: (musicLanguageInstruction(selectedSongLanguage)+"\n\n"+musicPrompt).slice(0, 4100),
+          prompt: checkedMusicPrompt(musicLanguageInstruction(selectedSongLanguage), musicPrompt),
           music_length_ms: (order.song_length || 90) * 1000,
-          model_id: "music_v2",
+          model_id: ELEVENLABS_MUSIC_MODEL,
           force_instrumental: false,
           store_for_inpainting: true
         })
@@ -6137,7 +6139,7 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           order.id,
           "original_music",
           "ElevenLabs",
-          "music_v2",
+          ELEVENLABS_MUSIC_MODEL,
           1,
           originalDurationSeconds,
           originalRatePerMinute,
@@ -6325,9 +6327,9 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          prompt: (musicLanguageInstruction(selectedSongLanguage)+"\n\n"+musicPrompt).slice(0, 4100),
+          prompt: checkedMusicPrompt(musicLanguageInstruction(selectedSongLanguage), musicPrompt),
           music_length_ms: (order.song_length || 90) * 1000,
-          model_id: "music_v2",
+          model_id: ELEVENLABS_MUSIC_MODEL,
           force_instrumental: false,
           store_for_inpainting: true
         })
@@ -6378,7 +6380,7 @@ Create original music. Do not imitate any recording artist, living or deceased, 
           order.id,
           "alternate_music",
           "ElevenLabs",
-          "music_v2",
+          ELEVENLABS_MUSIC_MODEL,
           version.version_number,
           alternateDurationSeconds,
           alternateRatePerMinute,

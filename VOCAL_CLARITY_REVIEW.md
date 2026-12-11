@@ -26,12 +26,12 @@ A read-only, authenticated GET checks the saved order or explicitly requested ve
 
 ## Validation
 
-Six focused tests pass: word counting, duration boundaries, new-draft rejection, saved-version read-only checks, invalid/missing data, Admin cancellation/unavailable checks, and customer input preservation. Server, helper, customer script and inline Admin/order script syntax checks pass; whitespace checks pass. Tests use synthetic data and no paid services. Live browser integration and listening tests are pending.
+Eight focused tests pass, including centralized v2.5 routing and non-truncating prompt limits: word counting, duration boundaries, new-draft rejection, saved-version read-only checks, invalid/missing data, Admin cancellation/unavailable checks, and customer input preservation. Server, helper, customer script and inline Admin/order script syntax checks pass; whitespace checks pass. Tests use synthetic data and no paid services. Live browser integration and listening tests are pending.
 
 ## Boundaries and remaining work
 
-- No model change: requests still use Music v2. A separate, explicitly approved comparison would evaluate v2.5.
+- Bill approved deployment and the latest ElevenLabs updates. All eight music-generation paths now explicitly request `music_v2_5`, centralized with cost-history model labels. MP3 output remains 48 kHz / 192 kbps. The existing fixed estimated rate is not verified billing. Current API documentation supports v2.5 prompts and composition plans; no SDK upgrade is needed because these routes use HTTP directly.
 - Existing customer order SS-1796923696654 and Bill’s edits were read only. No new customer story or lyrics were copied into this repository.
-- Existing 4,100-character music prompt slicing was identified earlier and remains outside this draft. Avoid silently truncated prompts in a separately reviewed follow-up.
-- Check the current deployment and branch head before integrating. Review and authorize deployment separately.
+- Removed silent 4,100-character prompt truncation. Oversized prompts stop with a clear error instead of silently dropping customer lyrics or instructions. Clear-vocal guidance is added without rewriting saved lyrics.
+- Live Render commit and remote branch were both verified at `aa7bb92` before integration. Deployment authorized by Bill. Live account model-list check returned missing `models_read` permission; no key permissions were changed. A successful paid generation and listening comparison are still pending.
 - Daily project tracking and other scheduled tasks are unchanged.
