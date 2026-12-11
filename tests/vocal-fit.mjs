@@ -2,7 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {songLanguage} from '../lib/song-language.mjs';
 import {lyricBudget, sungWordCount, vocalFit, checkNewLyrics, installVocalFitReview} from '../lib/vocal-fit.mjs';
+
+test('new Admin songs reject shorter durations before any database write or generation', async () => {
+  const source = fs.readFileSync(new URL('../server.mjs',import.meta.url),'utf8');
+  const start = source.indexOf('app.post("/api/admin/create-song",');
+  const end = source.indexOf('\n});',start)+5;
+  let handler, calls = 0;
+  vm.runInNewContext(source.slice(start,end),{
+    app:{post(_path,...handlers){handler=handlers.at(-1);}},requireAdmin(){},songLanguage,
+    pool:{query(){calls++;throw Error('Unexpected database call');}},logError(){},
+    openai:{responses:{create(){calls++;throw Error('Unexpected provider call');}}}
+  });
+  for (const songLength of [90,120,149,151]) {
+    const res={statusCode:200,status(n){this.statusCode=n;return this;},json(data){this.data=data;return this;}};
+    await handler({body:{person:'Test',customerName:'Test',email:'test@example.invalid',occasion:'Birthday',style:'Pop',mood:'Happy',story:'One memory',songLength}},res);
+    assert.equal(res.statusCode,400);
+    assert.match(res.data.error,/150 seconds/);
+  }
+  assert.equal(calls,0);
+});
 
 test('sung word count excludes title and section headings but counts repeated choruses', () => {
   assert.equal(sungWordCount('**A Long Title**\n[Verse 1]\nYou’re my best-loved friend\n[Chorus]\nThank you\n[Chorus]\nThank you'), 8);

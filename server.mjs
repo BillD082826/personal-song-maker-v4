@@ -848,7 +848,10 @@ app.post("/api/song", requireAdmin, adminLimiter, async (req, res) => {
       return res.status(400).json({ error: "Please complete all required fields." });
     }
 
-    let lyricSeconds = Number(req.body.songLength) || 90;
+    if (!orderId && req.body.songLength != null && Number(req.body.songLength) !== 150) {
+      return res.status(400).json({ error: "New Admin songs must be 150 seconds." });
+    }
+    let lyricSeconds = 150;
     if (orderId) {
       const durationResult = await pool.query('SELECT song_length FROM orders WHERE id = $1', [orderId]);
       if (!durationResult.rows.length) return res.status(404).json({ error: 'Order not found.' });
@@ -905,9 +908,16 @@ app.post("/api/song", requireAdmin, adminLimiter, async (req, res) => {
 app.post("/api/music", requireAdmin, adminLimiter, async (req, res) => {
   try {
     const selectedSongLanguage = req.body?.orderId ? await savedSongLanguage(pool,req.body.orderId) : songLanguage(req.body?.songLanguage);
-    const { lyrics, musicStyle, mood, vocalGender, vocalStyle, tempo, duet, instruments, lengthMs = 90000 } = req.body;
+    const { lyrics, musicStyle, mood, vocalGender, vocalStyle, tempo, duet, instruments, lengthMs = 150000 } = req.body;
     if (!lyrics) return res.status(400).json({ error: "Create lyrics first." });
-    const safeLength = Math.max(3000, Math.min(600000, Number(lengthMs) || 90000));
+    let safeLength = 150000;
+    if (req.body.orderId) {
+      const durationResult = await pool.query('SELECT song_length FROM orders WHERE id = $1', [req.body.orderId]);
+      if (!durationResult.rows.length) return res.status(404).json({ error: 'Order not found.' });
+      safeLength = (Number(durationResult.rows[0].song_length) || 90) * 1000;
+    } else if (Number(lengthMs) !== 150000) {
+      return res.status(400).json({ error: 'New Admin songs must be 150 seconds.' });
+    }
     const musicPrompt = `Create a fully produced original song with vocals using these lyrics.\n\nSTYLE: ${musicStyle || "pop"}\nMOOD: ${mood || "happy"}\nTEMPO: ${tempo || "Medium"}\nLEAD VOCAL: ${vocalGender || "Any"}; ${vocalStyle || "warm and expressive"}\nDUET: ${duet || "No duet"}\nINSTRUMENT PREFERENCES: ${instruments || "No preference"}\n\nARRANGEMENT: Begin the lead vocal within the first 3–5 seconds. Use a very short instrumental opening and sing the supplied opening verse first. full, polished production with a catchy original melody. Feature the requested instruments naturally when possible.\n\nLYRICS:\n${lyrics}\n\nCreate original music. Do not imitate any recording artist, living or deceased, copy a recognizable voice, include artist or songwriter names, reference existing song or album titles, or reproduce existing lyrics. Use only genre, mood, era and instrument descriptions for the sound.`;
     const elevenResponse = await fetch("https://api.elevenlabs.io/v1/music?output_format=mp3_48000_192", {
       method: "POST",
@@ -4298,11 +4308,11 @@ app.post("/api/admin/create-song", requireAdmin, async (req, res) => {
       return res.status(400).json({ error: "Please complete all required song fields." });
     }
 
-    const allowedSongLengths = [90, 120, 150];
+    const allowedSongLengths = [150];
     const selectedSongLength = Number(songLength);
 
     if (!allowedSongLengths.includes(selectedSongLength)) {
-      return res.status(400).json({ error: "Please choose a valid song length." });
+      return res.status(400).json({ error: "New Admin songs must be 150 seconds." });
     }
 
     const musicLengthMs = selectedSongLength * 1000;

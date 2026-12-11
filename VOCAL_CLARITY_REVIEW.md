@@ -42,3 +42,8 @@ Eight focused tests pass, including centralized v2.5 routing and non-truncating 
 New Admin songs now default to 150 seconds, Any vocal, Warm and expressive, Medium tempo, and No duet, matching the public website. Admin retains optional 90/120-second choices and its preview/approval/version tools. Existing saved orders and preview settings are preserved; the legacy preview restoration fallback remains 90 seconds rather than relabeling old previews. The same guidance script now binds to both customer and Admin story/message fields, with the same 300-word advisory. The generation model and duration rules were already centralized.
 
 Backend deployment `a9b58a7` and storefront `f4a8c11` were verified live before this follow-up. Live read-only order check returned 442 words / 150 seconds with `music_v2_5`. The Admin warning was tested and canceled; saved versions stayed at two. Public storefront typing tests verified 301-word warning, clearing at 3 words, and combined 5-word count across the two steps. No order was submitted or audio generated.
+
+
+## Final duration instruction from Bill
+
+Bill subsequently requested Admin use 150 seconds only, like the website. New Admin Create Song requests now accept only 150 seconds, and its form offers only that duration. The generic new-lyrics endpoint defaults to 150 seconds when no existing order is specified. Existing orders continue to use their stored durations for lyric fitting, regeneration and saved versions; no historical audio or order data is rewritten. The new-song duration field restores to 150; saved preview metadata is retained independently. This supersedes the earlier plan to retain shorter Admin new-song options.
