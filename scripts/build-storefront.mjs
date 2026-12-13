@@ -10,7 +10,7 @@ const pages=new Set(['index.html','order.html','order-guided.html','anniversary-
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});let count=0;
 for(const f of await readdir(source,{withFileTypes:true})){
  if(f.isSymbolicLink())throw Error('Unexpected symbolic link in public files.');
- if(f.isDirectory()){if(f.name==='apps-assets'){await mkdir(join(out,f.name),{recursive:true});for(const image of ['pmm-manager.png','pmm-calendar.png','pmm-costs.png'])await cp(join(source,f.name,image),join(out,f.name,image));count++;}if(f.name==='samples'){await cp(join(source,f.name),join(out,f.name),{recursive:true});count++;}continue;}
+ if(f.isDirectory()){if(f.name==='downloads'){await mkdir(join(out,'downloads/sandbox'),{recursive:true});await cp(join(source,'downloads/sandbox/Property-Maintenance-Manager-build35001-notarized.zip'),join(out,'downloads/sandbox/Property-Maintenance-Manager-build35001-notarized.zip'));count++;}if(f.name==='apps-assets'){await mkdir(join(out,f.name),{recursive:true});for(const image of ['pmm-manager.png','pmm-calendar.png','pmm-costs.png'])await cp(join(source,f.name,image),join(out,f.name,image));count++;}if(f.name==='samples'){await cp(join(source,f.name),join(out,f.name),{recursive:true});count++;}continue;}
  if(pages.has(f.name)||(/\.(js|css)$/.test(f.name)&&!f.name.includes('admin'))||/^lyribop[^/]*\.png$/.test(f.name)||['apple-touch-icon.png','favicon.ico','manifest.webmanifest','bill-donofrio.jpg'].includes(f.name)){
   if(/\.(html|js|css|webmanifest)$/.test(f.name)){let body=await readFile(join(source,f.name),'utf8');if(/\.(html|webmanifest)$/.test(f.name))body=body.replaceAll(old,origin);await writeFile(join(out,f.name),body);}else await cp(join(source,f.name),join(out,f.name));count++;
  }
