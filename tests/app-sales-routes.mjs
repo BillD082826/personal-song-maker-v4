@@ -28,4 +28,12 @@ test('production release review forwards explicit activation confirmation and is
  const response=await fetch(base+'/api/admin/apps/releases/publish',{method:'POST',headers:{Authorization:'Basic fixture',Origin:'https://admin.example.test','Content-Type':'application/json'},body:JSON.stringify({releaseId:'fixture',confirmed:true,activationConfirmed:true,issuerKeyId:'production-fixture'})});
  assert.equal(response.status,200);assert.deepEqual(received,['fixture',true,true,'production-fixture']);
 });
+test('complimentary issuance requires admin authentication and trusted origin',async()=>{
+ let grants=0;service.grantComplimentary=async()=>{grants++;return {license:'fixture-private-license'};};
+ const url=base+'/api/admin/apps/complimentary',body='{}';
+ assert.equal((await fetch(url,{method:'POST',headers:{Origin:'https://admin.example.test','Content-Type':'application/json'},body})).status,401);
+ assert.equal((await fetch(url,{method:'POST',headers:{Authorization:'Basic fixture',Origin:'https://attacker.example','Content-Type':'application/json'},body})).status,403);
+ assert.equal(grants,0);
+ const r=await fetch(url,{method:'POST',headers:{Authorization:'Basic fixture',Origin:'https://admin.example.test','Content-Type':'application/json'},body});assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');assert.equal(grants,1);
+});
 test.after(()=>new Promise(r=>{server.closeAllConnections();server.close(r);}));
