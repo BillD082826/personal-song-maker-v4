@@ -1,3 +1,4 @@
+import {prepareMainAppSales} from './lib/app-sales/main-service.mjs';
 import {ELEVENLABS_MUSIC_MODEL,checkedMusicPrompt} from './lib/elevenlabs-music.mjs';
 import {lyricLengthInstruction,checkNewLyrics,installVocalFitReview} from './lib/vocal-fit.mjs';
 import {REVIEW_PERMISSION_SCHEMA,installReviewPermission} from './lib/review-publication-permission.mjs';
@@ -260,6 +261,10 @@ app.use("/api/admin/ad-scheduler", schedulerRouter({
   publicOrigin: new URL(PUBLIC_BASE_URL).origin, adminOriginAllowed: ADMIN_ORIGINS.allows
 }));
 app.use("/admin/ad-scheduler", schedulerPages({ requireAdmin, enabled: hostedSchedulerEnabled }));
+
+const appSalesLimiter=rateLimit({windowMs:60*1000,limit:120,standardHeaders:'draft-7',legacyHeaders:false});
+const appSales = prepareMainAppSales(app,{Pool,protect:protectDatabasePool,requireAdmin,adminOriginAllowed:ADMIN_ORIGINS.allows,customerOriginAllowed:CUSTOMER_ORIGINS.allows,limiter:appSalesLimiter});
+void appSales.initialize();
 
 async function initializeDatabase() {
   if (!pool) {

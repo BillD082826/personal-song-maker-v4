@@ -1,0 +1,60 @@
+Property Maintenance Manager — production release procedure
+
+Status: local implementation only. Production credentials, issuer, customer
+installer and live payment test have not been provisioned or approved.
+The installed review app and hosted sandbox remain unchanged.
+
+1. Use a separate production sales database and dedicated live PayPal app.
+   Never point production settings at the staging database. Startup binds a
+   database to one environment and refuses environment changes. Keep checkout
+   disabled during initial preparation (APP_SALES_ENABLED=false). When ready for
+   authorized Admin setup, APP_SALES_ENABLED=true enables app tools only. Keep
+   APPS_LIVE_CHECKOUT_ENABLED=false to prevent new purchases. Set
+   APPS_LIVE_API_ENABLED=true only after approving live API configuration; this
+   allows plan verification, existing-payment webhooks and cancellations while
+   new checkout remains closed. APPS_DATABASE_URL is mandatory for the app tools,
+   with no fallback to the song DATABASE_URL. A song database is rejected before
+   creating app tables, and app database errors do not interrupt song startup.
+
+2. Provision a separate Ed25519 production license issuer through private host
+   settings. Keep its private key out of source, downloads and the Mac app.
+   Store a protected recovery copy under the owner's control. Record the public
+   key and its key ID; verify that the recovery copy derives the same public key.
+   Do not reuse the staging key or APPS_LICENSE_SEED.
+
+3. Build the regular customer app using --licensed-release and a reviewed
+   public trust file containing that production public key. This differs from
+   both the activation-test app and the ordinary review build with licensing off.
+   Sign, notarize, staple, verify Gatekeeper, and test Intel and Apple silicon.
+   Test unpaid write blocking, company-bound activation, expiry preserving
+   viewing/printing/export, and installer update/recovery before approval.
+
+4. Publish the finalized ZIP to a unique permanent name under
+   https://lyribop.com/downloads/production/. Do not overwrite a previously
+   approved filename. Record the finalized ZIP SHA-256. Never include customer
+   databases, pairing secrets, private keys or backups in the ZIP.
+
+5. After deployment and authorized controlled-test production configuration,
+   enable the app-sales Admin service and the separate
+   APPS_PRODUCTION_DOWNLOADS_ENABLED flag. This flag does not enable checkout.
+   Save a draft in Admin. Approve its signature/notarization confirmation,
+   enforced-activation confirmation and exact production issuer key ID. The
+   server verifies the hosted ZIP and checksum; it cannot perform the manual
+   Mac activation tests represented by those confirmations.
+
+6. First-time downloading requires a second explicit approval. Public metadata
+   contains only product, version, build, environment, activation requirement,
+   download URL and checksum. Downloading does not issue a license. Reinstallation
+   uses the company's authenticated pairing and verified prior payment; expiry
+   or cancellation does not extend the license or erase records.
+
+7. Complete the authorized controlled real checkout, verified webhook, native
+   activation and renewal/cancellation checks before public launch approval.
+   Live checkout additionally requires APP_SALES_ENABLED=true and
+   APPS_LIVE_CHECKOUT_ENABLED=true plus all production readiness requirements.
+   No production flags should be enabled on the isolated staging service.
+
+Withdrawal removes public and paid delivery of that release, leaving installed
+apps and records intact. Issuer key ID or public-key changes block delivery of old approvals
+until the new customer installer is reviewed. Key rotation also needs a reviewed
+public-trust transition so existing customer licenses remain verifiable.
