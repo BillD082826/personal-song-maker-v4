@@ -71,7 +71,7 @@ async function renderFolderCatalog(view, selectedType, selectedId) {
     if (responses.some(response => !response.ok)) throw new Error('Could not load advertisements.');
     const [ads, defaults] = await Promise.all(responses.map(response => response.json()));
     if (request !== catalogRequest || !panel.classList.contains('folder-catalog-panel')) return;
-    const folderAds = ads.flatMap(ad => ad.type === 'video' ? [ad, {...ad,catalogPlatform:'pinterest'}] : [ad]);
+    const folderAds = ads.flatMap(ad => ad.type === 'video' && !isSeasonalGreeting(ad) ? [ad, {...ad,catalogPlatform:'pinterest'}] : [ad]);
     const scopedAds = folderAds.filter(ad => view === 'static' ? ad.type !== 'video' && !isSeasonalGreeting(ad) : view === 'videos' ? ad.type === 'video' : view === 'greetings' ? isSeasonalGreeting(ad) : true);
     const visible = catalogVisibleAds(scopedAds, defaults, view);
     selector.replaceChildren();
