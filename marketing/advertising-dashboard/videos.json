@@ -48,5 +48,15 @@
     "id": 10,
     "name": "Songs in Spanish — Narrated",
     "video": "assets/videos/spanish-songs-narrated-20261124.mp4"
+  },
+  {
+    "id": 11,
+    "name": "Arlo & Tricksy — Facebook — Landscape",
+    "video": "assets/videos/final-arlo-and-tricksy.mp4"
+  },
+  {
+    "id": 12,
+    "name": "Arlo & Tricksy — Instagram — Vertical",
+    "video": "assets/videos/final-arlo-and-tricksy-vertical.mp4"
   }
 ]
