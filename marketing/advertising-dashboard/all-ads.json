@@ -843,5 +843,13 @@
     "name": "Arlo & Tricksy — Instagram — Vertical",
     "video": "assets/videos/final-arlo-and-tricksy-vertical.mp4",
     "type": "video"
+  },
+  {
+    "id": 13,
+    "name": "Ben & Miss Rose — Bop Walkthrough — Christmas Offer",
+    "video": "assets/videos/ben-miss-rose-bop-walkthrough-20261222.mp4",
+    "type": "video",
+    "category": "seasonal-greeting",
+    "season": "Christmas"
   }
 ]
