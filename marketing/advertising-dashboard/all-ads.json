@@ -851,5 +851,15 @@
     "type": "video",
     "category": "seasonal-greeting",
     "season": "Christmas"
+  },
+  {
+    "id": 116,
+    "name": "Happy New Year 2027 — Bop & Friends",
+    "type": "static",
+    "category": "seasonal-greeting",
+    "season": "New Year",
+    "platform": "all",
+    "image": "assets/images/seasonal-greetings/LyriBop-New-Year-2027-Bop.png",
+    "download": "assets/images/seasonal-greetings/LyriBop-New-Year-2027-Bop.png"
   }
 ]

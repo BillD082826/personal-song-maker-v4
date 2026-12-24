@@ -1584,6 +1584,16 @@
       "path": "/social-scheduler/6993872b055087491cbc41dcc6e6aa4126a3a95b93fb657ddccc00d030817055.jpg",
       "width": 1080,
       "height": 1080
+    },
+    {
+      "ad_id": 116,
+      "panel_index": 0,
+      "layout": "original-ratio",
+      "source_sha256": "cd4bf9f9b07e1e7452dd6f06202889def95204d219a290abdc696e2da4cf72e5",
+      "jpeg_sha256": "4c40f3a19c96c91395036fbfaedaaa3bec141de991ab6c6fb2ee06ed3137de62",
+      "path": "/social-scheduler/4c40f3a19c96c91395036fbfaedaaa3bec141de991ab6c6fb2ee06ed3137de62.jpg",
+      "width": 1080,
+      "height": 1080
     }
   ]
 }
