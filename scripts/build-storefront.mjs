@@ -6,7 +6,7 @@ const value=process.env.STOREFRONT_ORIGIN||process.env.RENDER_EXTERNAL_URL;
 let url;try{url=new URL(value);}catch{throw Error('The assigned storefront URL is required.');}
 if(url.protocol!=='https:'||!(url.hostname.endsWith('.onrender.com')||url.hostname==='lyribop.com')||url.username||url.password||url.port||url.pathname!=='/'||url.search||url.hash)throw Error('Review the assigned storefront URL.');
 const origin=url.origin,old='https://personal-song-maker-v5-test.onrender.com';
-const pages=new Set(['sweetmargins-support.html','sweetmargins-privacy.html','sweetmargins-subscription.html','index.html','order.html','order-guided.html','anniversary-songs.html','privacy.html','delivery.html','giveaway.html','christmas-giveaway.html','404.html','purchase-information.html','apps.html','property-maintenance-manager.html','app-subscription-checkout.html','app-subscription-return.html']);
+const pages=new Set(['birthday-songs.html','thank-you-songs.html','wedding-songs.html','valentines-day-songs.html','mothers-day-songs.html','pet-songs.html','es.html','sweetmargins-support.html','sweetmargins-privacy.html','sweetmargins-subscription.html','index.html','order.html','order-guided.html','anniversary-songs.html','privacy.html','delivery.html','giveaway.html','christmas-giveaway.html','404.html','purchase-information.html','apps.html','property-maintenance-manager.html','app-subscription-checkout.html','app-subscription-return.html']);
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});let count=0;
 for(const f of await readdir(source,{withFileTypes:true})){
  if(f.isSymbolicLink())throw Error('Unexpected symbolic link in public files.');
@@ -16,5 +16,5 @@ for(const f of await readdir(source,{withFileTypes:true})){
  }
 }
 await writeFile(join(out,'robots.txt'),`User-agent: *\nDisallow: /api/\nDisallow: /delivery\nDisallow: /admin\nDisallow: /seller\nSitemap: ${origin}/sitemap.xml\n`);
-await writeFile(join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/order.html','/anniversary-songs.html','/privacy.html','/apps.html','/property-maintenance-manager.html'].map(p=>`<url><loc>${origin}${p}</loc></url>`).join('')}</urlset>`);
+await writeFile(join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/order.html','/anniversary-songs.html','/privacy.html','/apps.html','/property-maintenance-manager.html','/birthday-songs.html','/thank-you-songs.html','/wedding-songs.html','/valentines-day-songs.html','/mothers-day-songs.html','/pet-songs.html','/es.html'].map(p=>`<url><loc>${origin}${p}</loc></url>`).join('')}</urlset>`);
 console.log(JSON.stringify({mode:'public_storefront_build',origin,entries:count,backend_changed:false}));
