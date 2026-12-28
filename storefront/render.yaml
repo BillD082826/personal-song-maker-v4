@@ -47,3 +47,38 @@ services:
       - type: rewrite
         source: /api/marketing/unsubscribe
         destination: https://personal-song-maker-v5-test.onrender.com/api/marketing/unsubscribe
+      # Existing live app-service rewrite, retained during software website migration.
+      - type: rewrite
+        source: /api/apps/*
+        destination: https://admin.lyribop.com/api/apps/*
+      # Software marketing pages moved to AppsByBill.com; installers remain here.
+      - type: redirect
+        source: /apps.html
+        destination: https://appsbybill.com/
+      - type: redirect
+        source: /property-maintenance-manager.html
+        destination: https://appsbybill.com/property-maintenance-manager.html
+      - type: redirect
+        source: /sweetmargins-support.html
+        destination: https://appsbybill.com/sweetmargins-support.html
+      - type: redirect
+        source: /sweetmargins-privacy.html
+        destination: https://appsbybill.com/sweetmargins-privacy.html
+      - type: redirect
+        source: /sweetmargins-subscription.html
+        destination: https://appsbybill.com/sweetmargins-subscription.html
+      - type: redirect
+        source: /app-subscription-return.html
+        destination: https://appsbybill.com/app-subscription-return.html
+      - type: redirect
+        source: /apps.css
+        destination: https://appsbybill.com/apps.css
+      - type: redirect
+        source: /apps-assets/*
+        destination: https://appsbybill.com/apps-assets/*
+      - type: redirect
+        source: /app-subscription-checkout.html
+        destination: https://personal-song-maker-v5-test.onrender.com/app-subscription-checkout.html
+      - type: redirect
+        source: /app-subscription-checkout.js
+        destination: https://personal-song-maker-v5-test.onrender.com/app-subscription-checkout.js

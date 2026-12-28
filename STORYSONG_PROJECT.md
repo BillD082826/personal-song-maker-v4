@@ -60,6 +60,13 @@ Before the final commit and push:
 
 ## Current Verified Status
 
+### Software website migration — December 27, 2026
+
+- AppsByBill.com is public with Property Maintenance Manager and SweetMargins product/support/privacy/subscription pages, screenshots and local navigation. Apps By Bill source d3cc165dee3b844af0cdfaaef5fa73f6d3a03180 deployed successfully as Sites version 4. PMM and SweetMargins support visually verified on the new domain.
+- Exact Render redirects for the retired software HTML/CSS/JS and screenshot paths were saved successfully. This change omits those files from the LyriBop static build, removes software URLs from its sitemap and points both homepage Apps by Bill links to the new domain. Live verification follows after deploy.
+- Both 86 MB installer ZIPs, /api/apps/* rewrite, activation/payment services, app databases and installed-app settings remain on existing infrastructure. Sales gates are unchanged. No song or advertising behavior changed.
+
+
 ### Latest verified update — November 2, 2026
 
 - Hosted planning deployed/enabled with Bill’s approval (November2): existing Admin login protects online planner; live database read/write and pause persistence verified, no social sender. Open Hosted Planner button added inside local scheduler. All six isolated checks passed.20local plan records preserved/backed up, not migrated; online planner starts empty. Platform grants/worker/publication verification remain open. See latest checkpoint.
@@ -4278,3 +4285,14 @@ Homepage now links all seven occasions, offers a visible Spanish switch, adds la
 Validation before deployment: production-origin static build succeeded; all eight changed/new public HTML pages parsed with unique IDs, one H1 and canonical each, valid JSON-LD, working local assets/links, correct reciprocal language annotations and new sitemap URLs. Existing software marketing/support pages and both download packages remain included. Native Chrome visually checked birthday and Spanish pages and the complete homepage sponsorship card with logo/link. No new music generated or customer audio played during validation.
 
 Software migration dependency: Bill expects Property Maintenance Manager and SweetMargins to move to their own domain(s) within two weeks. Destination domains are not yet specified in this task. Keep existing URLs live until the destinations are ready; then use one-to-one permanent redirects, update canonical/internal links and remove retired software URLs from LyriBop's sitemap. Do not redirect backend/API, payment, license, download or account routes as a blanket operation. No domain purchase, migration, redirect or sitemap software removal performed now. Deployment/live checks are recorded separately after they occur.
+
+
+## December 27, 2026 — Apps By Bill software website migration
+
+Bill authorized moving software content from LyriBop after AppsByBill.com was connected through GoDaddy. Migrated PMM, SweetMargins support/privacy/subscription information, shared CSS/screenshots, and the subscription return information page to the existing public Apps By Bill Site. Homepage software links are local; page canonicals and the new sitemap use AppsByBill.com. The SweetMargins privacy hosting paragraph now reflects OpenAI Sites/Cloudflare and the existing Render app services; other product/privacy claims are preserved.
+
+Apps By Bill source d3cc165dee3b844af0cdfaaef5fa73f6d3a03180, Sites version 4, deployment appgdep_6b31b490883c8191bae2b20c2e4366d6 returned succeeded. PMM and SweetMargins support visibly loaded on the custom domain. Static Sites hosting did not apply a Cloudflare _redirects file; removed it rather than leaving unverified routes. New-domain checkout/download aliases are not advertised. Existing checkout HTML/JS remain served by the working backend, reached directly from exact old-address redirects. No app launch or payment was tested or enabled.
+
+Saved ten exact page/asset migration redirects through Render Dashboard; success notification observed. Preserved all existing customer API rewrites, QR attribution redirects and the existing /api/apps/* -> https://admin.lyribop.com/api/apps/* rewrite. Recorded current app rewrite in storefront/render.yaml alongside the migration redirects. Build omits retired software pages/apps.css/checkout JS/screenshots; original sources remain in Git for rollback. Both 86 MB installer ZIPs remain in the LyriBop static build because they exceed the new static host individual-asset limit and are absent from backend source. Never redirect those ZIP paths back to AppsByBill.com without a separately verified storage move.
+
+Scope: software public website migration and search/link cleanup. No song service, advertising schedule, customer database, license key, PayPal configuration, CORS rule, installed-app URL or sales gate changed. Local build and post-deployment HTTP verification recorded at completion.
