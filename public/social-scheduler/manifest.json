@@ -1594,6 +1594,36 @@
       "path": "/social-scheduler/4c40f3a19c96c91395036fbfaedaaa3bec141de991ab6c6fb2ee06ed3137de62.jpg",
       "width": 1080,
       "height": 1080
+    },
+    {
+      "ad_id": 118,
+      "panel_index": 0,
+      "layout": "fit-with-white-padding",
+      "source_sha256": "a9f706ecd46088366ad4a58da069b3cced0022b9601ceef6669a63180956e47a",
+      "jpeg_sha256": "183320d89aae381611c3c69c75f75a417ffdf184480a9b758b3ef81a1227974d",
+      "path": "/social-scheduler/183320d89aae381611c3c69c75f75a417ffdf184480a9b758b3ef81a1227974d.jpg",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "ad_id": 121,
+      "panel_index": 0,
+      "layout": "fit-with-white-padding",
+      "source_sha256": "59069687d7f1b32b8e3329bf04bb3e735eb851b7b1a83ea7399d102b063437a9",
+      "jpeg_sha256": "1c0291540331dd5c4abf58fc2746ef86259b661c59e9aed92eb097a506a625df",
+      "path": "/social-scheduler/1c0291540331dd5c4abf58fc2746ef86259b661c59e9aed92eb097a506a625df.jpg",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "ad_id": 124,
+      "panel_index": 0,
+      "layout": "fit-with-white-padding",
+      "source_sha256": "c6345ad0c86f86ab997fe855a53c42b0ffe6555d56ce040cce8479e9e48ed67d",
+      "jpeg_sha256": "7dc32829990be4f0e9f23d30c2461791f9f2bb646b72dc2653088b3c6998d351",
+      "path": "/social-scheduler/7dc32829990be4f0e9f23d30c2461791f9f2bb646b72dc2653088b3c6998d351.jpg",
+      "width": 1080,
+      "height": 1350
     }
   ]
 }
