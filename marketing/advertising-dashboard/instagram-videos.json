@@ -58,5 +58,23 @@
     "video": "assets/videos/spanish-songs-narrated-20261124.mp4",
     "sha256": "5085fba11c3ae9c7cca4651098aafd102f3ede89ffcf7eb0096e8e5948329e72",
     "bytes": 3599063
+  },
+  {
+    "id": 14,
+    "video": "assets/videos/final-ben-miss-rose-birthday.mp4",
+    "sha256": "b8bd69dd342fb999347da88cde86ecb3d2088cb2c4dde39cb036e91de4e848ff",
+    "bytes": 21236689
+  },
+  {
+    "id": 15,
+    "video": "assets/videos/final-family-legends-fish.mp4",
+    "sha256": "ab4c233bcc3a8f629b955f566bfa75196f174926a9cde8b5be74151d52279d55",
+    "bytes": 18854203
+  },
+  {
+    "id": 16,
+    "video": "assets/videos/final-dr-von-song-ep1-birthday-experiment.mp4",
+    "sha256": "b1be8260ac469735e6a9ad4a02ae2b8f694fe67c062fffa13856747a9328909b",
+    "bytes": 22186189
   }
 ]

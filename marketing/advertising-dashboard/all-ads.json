@@ -863,84 +863,24 @@
     "download": "assets/images/seasonal-greetings/LyriBop-New-Year-2027-Bop.png"
   },
   {
-    "id": 117,
-    "name": "Ben & Miss Rose — Birthday Gift — Facebook",
-    "platform": "facebook",
-    "image": "assets/images/campaigns-20261228/ben-miss-rose-birthday.png",
-    "download": "assets/images/campaigns-20261228/ben-miss-rose-birthday.png",
+    "id": 14,
+    "name": "Ben & Miss Rose — Birthday Gift",
+    "video": "assets/videos/final-ben-miss-rose-birthday.mp4",
     "category": "birthday",
-    "type": "static"
+    "type": "video"
   },
   {
-    "id": 118,
-    "name": "Ben & Miss Rose — Birthday Gift — Instagram",
-    "platform": "instagram",
-    "image": "assets/images/campaigns-20261228/ben-miss-rose-birthday.png",
-    "download": "assets/images/campaigns-20261228/ben-miss-rose-birthday.png",
-    "category": "birthday",
-    "type": "static"
-  },
-  {
-    "id": 119,
-    "name": "Ben & Miss Rose — Birthday Gift — Pinterest",
-    "platform": "pinterest",
-    "image": "assets/images/campaigns-20261228/ben-miss-rose-birthday.png",
-    "download": "assets/images/campaigns-20261228/ben-miss-rose-birthday.png",
-    "category": "birthday",
-    "type": "static"
-  },
-  {
-    "id": 120,
-    "name": "Fishing Series #2 — Grandpa’s Fish — Family Dinner — Facebook",
-    "platform": "facebook",
-    "image": "assets/images/campaigns-20261228/grandpa-fish-family-dinner.png",
-    "download": "assets/images/campaigns-20261228/grandpa-fish-family-dinner.png",
+    "id": 15,
+    "name": "Fishing Series #2 — Grandpa’s Fish",
+    "video": "assets/videos/final-family-legends-fish.mp4",
     "category": "family-legends",
-    "type": "static"
+    "type": "video"
   },
   {
-    "id": 121,
-    "name": "Fishing Series #2 — Grandpa’s Fish — Family Dinner — Instagram",
-    "platform": "instagram",
-    "image": "assets/images/campaigns-20261228/grandpa-fish-family-dinner.png",
-    "download": "assets/images/campaigns-20261228/grandpa-fish-family-dinner.png",
-    "category": "family-legends",
-    "type": "static"
-  },
-  {
-    "id": 122,
-    "name": "Fishing Series #2 — Grandpa’s Fish — Family Dinner — Pinterest",
-    "platform": "pinterest",
-    "image": "assets/images/campaigns-20261228/grandpa-fish-family-dinner.png",
-    "download": "assets/images/campaigns-20261228/grandpa-fish-family-dinner.png",
-    "category": "family-legends",
-    "type": "static"
-  },
-  {
-    "id": 123,
-    "name": "Dr. Von Song — Wife’s Birthday Gift — Facebook",
-    "platform": "facebook",
-    "image": "assets/images/campaigns-20261228/dr-von-song-birthday.png",
-    "download": "assets/images/campaigns-20261228/dr-von-song-birthday.png",
+    "id": 16,
+    "name": "Dr. Von Song — Episode 1 — Birthday Experiment",
+    "video": "assets/videos/final-dr-von-song-ep1-birthday-experiment.mp4",
     "category": "birthday",
-    "type": "static"
-  },
-  {
-    "id": 124,
-    "name": "Dr. Von Song — Wife’s Birthday Gift — Instagram",
-    "platform": "instagram",
-    "image": "assets/images/campaigns-20261228/dr-von-song-birthday.png",
-    "download": "assets/images/campaigns-20261228/dr-von-song-birthday.png",
-    "category": "birthday",
-    "type": "static"
-  },
-  {
-    "id": 125,
-    "name": "Dr. Von Song — Wife’s Birthday Gift — Pinterest",
-    "platform": "pinterest",
-    "image": "assets/images/campaigns-20261228/dr-von-song-birthday.png",
-    "download": "assets/images/campaigns-20261228/dr-von-song-birthday.png",
-    "category": "birthday",
-    "type": "static"
+    "type": "video"
   }
 ]

@@ -65,5 +65,23 @@
     "video": "assets/videos/ben-miss-rose-bop-walkthrough-20261222.mp4",
     "category": "seasonal-greeting",
     "season": "Christmas"
+  },
+  {
+    "id": 14,
+    "name": "Ben & Miss Rose — Birthday Gift",
+    "video": "assets/videos/final-ben-miss-rose-birthday.mp4",
+    "category": "birthday"
+  },
+  {
+    "id": 15,
+    "name": "Fishing Series #2 — Grandpa’s Fish",
+    "video": "assets/videos/final-family-legends-fish.mp4",
+    "category": "family-legends"
+  },
+  {
+    "id": 16,
+    "name": "Dr. Von Song — Episode 1 — Birthday Experiment",
+    "video": "assets/videos/final-dr-von-song-ep1-birthday-experiment.mp4",
+    "category": "birthday"
   }
 ]
