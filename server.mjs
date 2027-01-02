@@ -214,6 +214,17 @@ app.get('/', (req,res,next)=>{
   if(req.hostname===new URL(ADMIN_ORIGINS.primary).hostname)return res.redirect(302,'/admin.html');
   next();
 });
+// Retire duplicate checkout pages while keeping printed referral links usable.
+app.use((req, res, next) => {
+  if (req.hostname !== "personal-song-maker-v5-test.onrender.com" ||
+      !["GET", "HEAD"].includes(req.method)) return next();
+  let path;
+  try { path = decodeURIComponent(req.path); } catch { return next(); }
+  if (!/^\/+order(?:-guided(?:-backup|-clean|-test)?|-before-guided-live|-live-candidate|-questionnaire-preview)?\.html$/i.test(path)) return next();
+  const query = req.originalUrl.indexOf("?");
+  return res.redirect(301, "https://lyribop.com/order.html" +
+    (query < 0 ? "" : req.originalUrl.slice(query)));
+});
 app.use(express.static("public"));
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -1599,8 +1610,8 @@ app.post("/api/admin/sellers/:id/send-portal-email", requireAdmin, async (req, r
 
 app.get("/api/store-settings", async (_req, res) => {
   const defaults = {
-    songPrice: "19.99",
-    orderingOpen: true,
+    songPrice: null,
+    orderingOpen: false,
     turnaroundMessage: "Your custom LyriBop song will typically be ready within 2–3 days.",
     announcementEnabled: false,
     announcementMessage: "",
