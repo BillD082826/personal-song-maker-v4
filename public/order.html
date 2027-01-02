@@ -101,6 +101,8 @@ button:disabled{opacity:.6;cursor:not-allowed}
   background:#f4f0ff;text-align:center;
 }
 .price strong{font-size:24px}
+#songPrice:empty::before{content:"Price pending"}
+#songPrice:not(:empty)::before{content:"$"}
 .safe{text-align:center;color:var(--success);font-size:14px;margin-top:13px}
 #checkout{display:none;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
 #checkout h3{text-align:center;margin:0 0 8px;font-size:24px}
@@ -462,7 +464,7 @@ body{background:#faf8ff}.wrap{width:min(680px,calc(100% - 40px))}.wrap>div:first
       </div>
 
       <div class="price">
-        <strong>Custom Song — $<span id="songPrice">19.99</span></strong><br>
+        <strong>Custom Song — <span id="songPrice"></span></strong><br>
         <p style="font-size:14px"><a href="/purchase-information.html" target="_blank" rel="noopener">Purchase information and help (opens in a new tab)</a></p><span id="unlockMessage">Create your free preview first. Love it? Unlock the full song with PayPal, Venmo, or Credit/Debit Card.</span>
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
           <strong style="font-size:16px">🎁 FREE Album Cover + Printable Lyrics Included</strong><br>
